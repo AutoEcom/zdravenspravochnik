@@ -1,4 +1,4 @@
-import type { Article, Doctor, Facility } from "@/types/database"
+import type { Article, Doctor, Facility, News } from "@/types/database"
 
 import { cleanDisplayName } from "@/lib/content/display-name"
 import { openingHoursSpecification } from "@/lib/content/present"
@@ -197,6 +197,42 @@ export function articleJsonLd(article: Article, cover: string | null, section?: 
     image: [cover || canonicalUrl(defaultOgImagePath)],
     datePublished: article.published_at,
     dateModified: article.updated_at,
+    inLanguage: "bg-BG",
+    isAccessibleForFree: true,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": pageUrl,
+    },
+    author: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.url,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.url,
+      logo: {
+        "@type": "ImageObject",
+        url: canonicalUrl("/logo.png"),
+      },
+    },
+  })
+}
+
+export function newsArticleJsonLd(item: News, cover: string | null) {
+  const pageUrl = absoluteUrl(`/novini/${encodeURIComponent(item.slug)}`)
+  const body = item.content.replace(/[#*[\]()]/g, " ").replace(/\s+/g, " ").trim()
+
+  return defined({
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "@id": `${pageUrl}#news`,
+    headline: item.title,
+    description: item.meta_description || item.excerpt || body.slice(0, 160),
+    image: [cover || canonicalUrl(defaultOgImagePath)],
+    datePublished: item.published_at,
+    dateModified: item.updated_at,
     inLanguage: "bg-BG",
     isAccessibleForFree: true,
     mainEntityOfPage: {

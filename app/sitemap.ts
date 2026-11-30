@@ -10,6 +10,7 @@ const staticPaths = [
   "/specialisti",
   "/zavedenia",
   "/articles",
+  "/novini",
   "/search",
   "/jensko-zdrave",
   "/za-nas",
@@ -81,6 +82,30 @@ async function articlePaths() {
   return paths
 }
 
+async function newsPaths() {
+  const supabase = publicClient()
+  if (!supabase) return []
+  const paths: { path: string; updated?: string }[] = []
+  const pageSize = 1000
+  let from = 0
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("news")
+      .select("slug, updated_at")
+      .eq("status", "published")
+      .range(from, from + pageSize - 1)
+    if (error || !data?.length) break
+    for (const row of data) {
+      if (row.slug) paths.push({ path: `/novini/${encodeURIComponent(row.slug)}`, updated: row.updated_at })
+    }
+    if (data.length < pageSize) break
+    from += pageSize
+  }
+
+  return paths
+}
+
 async function categoryPaths() {
   const supabase = publicClient()
   if (!supabase) return []
@@ -95,11 +120,12 @@ async function categoryPaths() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [doctors, facilities, articles, categories] = await Promise.all([
+  const [doctors, facilities, articles, categories, news] = await Promise.all([
     publishedPaths("doctors", "/"),
     publishedPaths("facilities", "/"),
     articlePaths(),
     categoryPaths(),
+    newsPaths(),
   ])
 
   const seen = new Set<string>()
@@ -110,14 +136,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
   for (const path of staticPaths) seen.add(path)
 
-  for (const item of [...categories, ...doctors, ...facilities, ...articles]) {
+  for (const item of [...categories, ...doctors, ...facilities, ...articles, ...news]) {
     if (seen.has(item.path)) continue
     seen.add(item.path)
     entries.push({
       url: canonicalUrl(item.path),
       lastModified: item.updated ? new Date(item.updated) : undefined,
       changeFrequency: "weekly",
-      priority: item.path.startsWith("/articles/") ? 0.6 : 0.5,
+      priority: item.path.startsWith("/articles/") || item.path.startsWith("/novini/") ? 0.6 : 0.5,
     })
   }
 

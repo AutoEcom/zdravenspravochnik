@@ -195,6 +195,27 @@ export type Article = {
   updated_at: string
 }
 
+export type News = {
+  id: string
+  slug: string
+  title: string
+  excerpt: string | null
+  content: string
+  cover_url: string | null
+  cover_image_url: string | null
+  og_image_url: string | null
+  meta_title: string | null
+  meta_description: string | null
+  author_id: string | null
+  status: PublishStatus
+  published_at: string | null
+  created_at: string
+  updated_at: string
+  source_url: string | null
+  source_name: string | null
+  is_featured: boolean
+}
+
 export type Review = {
   id: string
   doctor_id: string | null
@@ -362,6 +383,27 @@ export type ArticleInsert = {
   updated_at?: string
 }
 
+export type NewsInsert = {
+  id?: string
+  slug: string
+  title: string
+  excerpt?: string | null
+  content?: string
+  cover_url?: string | null
+  cover_image_url?: string | null
+  og_image_url?: string | null
+  meta_title?: string | null
+  meta_description?: string | null
+  author_id?: string | null
+  status?: PublishStatus
+  published_at?: string | null
+  created_at?: string
+  updated_at?: string
+  source_url?: string | null
+  source_name?: string | null
+  is_featured?: boolean
+}
+
 export type ReviewInsert = {
   id?: string
   doctor_id?: string | null
@@ -383,6 +425,7 @@ export type FacilityDoctorUpdate = Partial<FacilityDoctorInsert>
 export type ClaimRequestUpdate = Partial<ClaimRequestInsert>
 export type ArticleCategoryUpdate = Partial<ArticleCategoryInsert>
 export type ArticleUpdate = Partial<ArticleInsert>
+export type NewsUpdate = Partial<NewsInsert>
 export type ReviewUpdate = Partial<ReviewInsert>
 
 type Relationship = {
@@ -471,6 +514,20 @@ export type Database = {
         ]
       >
       article_categories: Table<ArticleCategory, ArticleCategoryInsert, ArticleCategoryUpdate, []>
+      news: Table<
+        News,
+        NewsInsert,
+        NewsUpdate,
+        [
+          {
+            foreignKeyName: "news_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      >
       articles: Table<
         Article,
         ArticleInsert,

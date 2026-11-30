@@ -23,6 +23,7 @@ export {
   getReadingDigest,
   getRelatedArticles,
 } from "@/lib/supabase/queries/articles"
+export { getLatestNews, getNewsBySlug, getPublishedNewsPage, getRelatedNews, NEWS_PAGE_SIZE } from "@/lib/supabase/queries/news"
 export { getSpecialties } from "@/lib/supabase/queries/specialties"
 export { getCities } from "@/lib/supabase/queries/cities"
 export {

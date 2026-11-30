@@ -46,6 +46,7 @@ const social: { label: string; href: string; icon: ReactNode }[] = [
 const directory = [
   { href: "/specialisti", label: "Специалисти" },
   { href: "/zavedenia", label: "Здравни заведения" },
+  { href: "/novini", label: "Новини" },
   { href: "/search", label: "Търсене" },
   { href: "/claim", label: "Заяви профил" },
 ]

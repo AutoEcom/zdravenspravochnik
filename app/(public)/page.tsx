@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { DoctorCard } from "@/components/doctors/doctor-card"
 import { HomePromos } from "@/components/home/home-promos"
+import { HomeNews } from "@/components/news/home-news"
 import { FacilityCard } from "@/components/facilities/facility-card"
 import { JsonLd } from "@/components/seo/json-ld"
 import { createPageMetadata } from "@/components/seo/page-meta"
@@ -14,7 +15,7 @@ import { formatCount } from "@/lib/content/listing"
 import { popularSpecialties } from "@/lib/content/placeholders"
 import { ReadingSection } from "@/components/articles/reading-section"
 import { presentDoctor, presentFacility } from "@/lib/content/present"
-import { getFeaturedDoctors, getFeaturedFacilities, getPublishedCounts, getReadingDigest } from "@/lib/supabase/queries"
+import { getFeaturedDoctors, getFeaturedFacilities, getLatestNews, getPublishedCounts, getReadingDigest } from "@/lib/supabase/queries"
 import { safeQuery } from "@/lib/supabase/safe"
 
 function evenGridClass(count: number) {
@@ -35,12 +36,13 @@ export const metadata = createPageMetadata({
 })
 
 export default async function HomePage() {
-  const [{ specialties, cities }, featuredDoctors, featuredFacilities, reading, counts] = await Promise.all([
+  const [{ specialties, cities }, featuredDoctors, featuredFacilities, reading, counts, news] = await Promise.all([
     getSearchOptions(),
     safeQuery(getFeaturedDoctors, []),
     safeQuery(getFeaturedFacilities, []),
     safeQuery(getReadingDigest, { articleCount: 0, categoryCount: 0, groups: [], latest: [] }),
     safeQuery(getPublishedCounts, { doctors: 0, facilities: 0 }),
+    safeQuery(() => getLatestNews(6), []),
   ])
   const doctors = featuredDoctors.slice(0, 6).map((doctor) => presentDoctor(doctor, specialties, cities))
   const facilities = featuredFacilities.slice(0, 3).map((facility) => presentFacility(facility, specialties, cities))
@@ -95,6 +97,8 @@ export default async function HomePage() {
         </div>
         <HomePromos />
       </section>
+
+      <HomeNews items={news} />
 
       <section
         id="specialnosti"

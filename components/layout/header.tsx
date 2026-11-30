@@ -1,6 +1,6 @@
 import { cache } from "react"
 import Link from "next/link"
-import { Search } from "lucide-react"
+import { Newspaper, Search } from "lucide-react"
 
 import { HeaderAuth } from "@/components/layout/header-auth"
 import { LogoMark } from "@/components/layout/logo-mark"
@@ -69,6 +69,10 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            <Link href="/novini" className={`${linkClass} inline-flex items-center gap-1.5`}>
+              <Newspaper className="size-4" aria-hidden />
+              Новини
+            </Link>
             <DesktopReading />
           </nav>
 
@@ -98,6 +102,10 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
+              <Link href="/novini" className={`${linkClass} inline-flex items-center gap-1.5`}>
+                <Newspaper className="size-4" aria-hidden />
+                Новини
+              </Link>
               <MobileReading />
             </MobileNav>
           </div>

@@ -101,11 +101,11 @@ function Block({ block, blockIndex }: { block: string; blockIndex: number }) {
   )
 }
 
-export function ArticleBody({ content }: { content: string }) {
+export function ArticleBody({ content, ads = true }: { content: string; ads?: boolean }) {
   if (looksLikeHtml(content)) {
     const html = sanitizeArticleHtml(content)
     const blocks = htmlBlocks(html)
-    const slot = adAfter(blocks.length, content.length)
+    const slot = ads ? adAfter(blocks.length, content.length) : -1
     return (
       <div className={proseClass}>
         {blocks.map((block, index) => (
@@ -123,7 +123,7 @@ export function ArticleBody({ content }: { content: string }) {
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
-  const slot = adAfter(blocks.length, content.length)
+  const slot = ads ? adAfter(blocks.length, content.length) : -1
 
   return (
     <div className={proseClass}>
