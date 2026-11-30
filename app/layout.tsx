@@ -45,6 +45,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "C-WXP-NzFKnppz1Nh_kQhNKARmpHXziyI3jrr_bONYk",
+    other: {
+      "google-adsense-account": "ca-pub-3680372047577482",
+    },
   },
 }
 
