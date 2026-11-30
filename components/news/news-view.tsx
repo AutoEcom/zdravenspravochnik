@@ -1,25 +1,39 @@
 import Link from "next/link"
 import { Newspaper } from "lucide-react"
 
+import { AdSlot } from "@/components/articles/ad-slot"
 import { ArticleBody } from "@/components/articles/article-body"
 import { ArticleBreadcrumb } from "@/components/articles/article-breadcrumb"
-import { NewsCard } from "@/components/news/news-card"
+import { CategoryIcon } from "@/components/articles/category-icon"
 import { ShareButton } from "@/components/profiles/share-button"
 import { buttonVariants } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
+import { articleAccent } from "@/lib/content/article-category"
 import { formatBgDate } from "@/lib/content/present"
 import { articleCover } from "@/lib/content/slug"
 import { absoluteUrl } from "@/lib/site"
 import type { NewsListItem } from "@/lib/supabase/queries/news"
 import type { News } from "@/types/database"
 
+const fallbackTopics = [
+  { slug: "simptomi-i-sastoyaniya", name: "Симптоми и състояния", color: null },
+  { slug: "izsledvaniya-i-podgotovka", name: "Изследвания и подготовка", color: null },
+  { slug: "detsko-zdrave", name: "Детско здраве", color: null },
+  { slug: "jensko-zdrave", name: "Женско здраве", color: null },
+  { slug: "psihichno-zdrave", name: "Психично здраве", color: null },
+  { slug: "saveti-predi-pregled", name: "Съвети преди преглед", color: null },
+  { slug: "hranene-i-metabolizam", name: "Хранене и метаболизъм", color: null },
+]
+
 export function NewsView({
   item,
   related = [],
+  topics = [],
   editHref = null,
 }: {
   item: News
   related?: NewsListItem[]
+  topics?: { slug: string; name: string; color?: string | null }[]
   editHref?: string | null
 }) {
   const cover = articleCover(item)
@@ -29,6 +43,7 @@ export function NewsView({
       ? item.updated_at
       : null
   const path = `/novini/${encodeURIComponent(item.slug)}`
+  const topicLinks = topics.length > 0 ? topics : fallbackTopics
 
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -108,20 +123,62 @@ export function NewsView({
         </GlassCard>
       </div>
 
-      {related.length > 0 ? (
-        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-          <GlassCard variant="panel" className="flex flex-col gap-4">
-            <h2 className="text-lg">Още новини</h2>
-            <ul className="grid gap-4">
-              {related.map((relatedItem) => (
-                <li key={relatedItem.id}>
-                  <NewsCard item={relatedItem} titleAs="p" />
-                </li>
-              ))}
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        {related.length > 0 ? (
+          <GlassCard variant="panel" className="flex flex-col gap-3">
+            <h2 className="text-lg">Последни новини</h2>
+            <ul className="grid gap-1">
+              {related.map((relatedItem) => {
+                const thumb = articleCover(relatedItem)
+                return (
+                  <li key={relatedItem.id}>
+                    <Link
+                      href={`/novini/${encodeURIComponent(relatedItem.slug)}`}
+                      className="flex min-h-11 items-center gap-3 rounded-xl px-1 py-2 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      {thumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={thumb} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
+                      ) : (
+                        <span className="glass flex h-14 w-20 shrink-0 items-center justify-center rounded-xl text-primary">
+                          <Newspaper className="size-4" aria-hidden />
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="line-clamp-2 text-sm font-medium leading-snug">{relatedItem.title}</span>
+                        {relatedItem.published_at ? (
+                          <time dateTime={relatedItem.published_at} className="mt-1 block text-xs text-muted-foreground">
+                            {formatBgDate(relatedItem.published_at)}
+                          </time>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </GlassCard>
-        </div>
-      ) : null}
+        ) : null}
+        <AdSlot />
+        <GlassCard variant="panel" className="flex flex-col gap-3">
+          <h2 className="text-lg">Полезно</h2>
+          <ul className="grid gap-1">
+            {topicLinks.map((topic) => (
+              <li key={topic.slug}>
+                <Link
+                  href={`/articles/category/${topic.slug}`}
+                  className="flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  <span className="inline-flex size-5 items-center justify-center" style={{ color: articleAccent(topic.color) }}>
+                    <CategoryIcon slug={topic.slug} className="size-4" />
+                  </span>
+                  {topic.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </GlassCard>
+      </aside>
     </main>
   )
 }

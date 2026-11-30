@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/components/seo/page-meta"
 import { breadcrumbJsonLd, newsArticleJsonLd } from "@/components/seo/schemas"
 import { getSessionProfile } from "@/lib/auth/session"
 import { articleOgImage } from "@/lib/content/slug"
-import { getRelatedNews } from "@/lib/supabase/queries"
+import { getArticleCatalog, getRelatedNews } from "@/lib/supabase/queries"
 import type { News } from "@/types/database"
 
 export function newsPageMetadata(item: News): Metadata {
@@ -39,10 +39,14 @@ export function newsPageMetadata(item: News): Metadata {
 
 export async function NewsDocument({ item }: { item: News }) {
   const image = articleOgImage(item)
-  const [{ profile }, related] = await Promise.all([
+  const [{ profile }, related, catalog] = await Promise.all([
     getSessionProfile(),
-    getRelatedNews(item.slug).catch(() => []),
+    getRelatedNews(item.slug, 6).catch(() => []),
+    getArticleCatalog().catch(() => []),
   ])
+  const topics = catalog
+    .filter((category) => category.slug !== "partneri")
+    .map((category) => ({ slug: category.slug, name: category.name, color: category.color_accent }))
   const editHref = profile?.role === "admin" ? `/admin/news/${item.id}/edit` : null
   const path = `/novini/${encodeURIComponent(item.slug)}`
 
@@ -58,7 +62,7 @@ export async function NewsDocument({ item }: { item: News }) {
           ]),
         ]}
       />
-      <NewsView item={item} related={related} editHref={editHref} />
+      <NewsView item={item} related={related} topics={topics} editHref={editHref} />
     </>
   )
 }

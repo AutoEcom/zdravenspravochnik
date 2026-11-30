@@ -11,7 +11,8 @@ import { parsePage, withPage } from "@/lib/content/listing"
 import { NEWS_PAGE_SIZE, getPublishedNewsPage } from "@/lib/supabase/queries"
 import { safeQuery } from "@/lib/supabase/safe"
 
-const description = "Актуални новини от здравния справочник. Кратки съобщения с източник и дата на публикуване."
+const description =
+  "Актуални новини от здравната система — НЗОК, Министерство на здравеопазването, регулации и решения. Новостите в Българското здравеопазване."
 
 type PageProps = {
   searchParams: Promise<{ page?: string }>
@@ -61,7 +62,7 @@ export default async function NewsPage({ searchParams }: PageProps) {
         <h1 className="mt-2">Новини</h1>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{description}</p>
         <p className="mt-3 text-sm text-muted-foreground">
-          Новините са информативни и не заместват преглед, диагноза или назначение от лекар.
+          Информацията е събрана от официални източници и е предназначена за излъчване в Здравен Справочник.
         </p>
       </div>
       {listing.rows.length > 0 ? (
