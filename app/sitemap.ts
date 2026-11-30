@@ -11,6 +11,7 @@ const staticPaths = [
   "/zavedenia",
   "/articles",
   "/novini",
+  "/add",
   "/search",
   "/jensko-zdrave",
   "/za-nas",

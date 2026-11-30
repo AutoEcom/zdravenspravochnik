@@ -12,6 +12,7 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cleanDisplayName } from "@/lib/content/display-name"
+import { slugifyTitle } from "@/lib/content/slug"
 import type { FacilityType, PublishStatus } from "@/types/database"
 
 const fieldClass =
@@ -80,6 +81,7 @@ function SlugChecks({
 }
 
 export function AdminProfileForm({
+  mode = "edit",
   kind,
   id,
   slug,
@@ -93,6 +95,7 @@ export function AdminProfileForm({
   phone,
   email,
   website,
+  photoUrl = "",
   address,
   cities,
   specialties,
@@ -105,6 +108,7 @@ export function AdminProfileForm({
   status,
   facilityType,
 }: {
+  mode?: "create" | "edit"
   kind: "doctor" | "facility"
   id: string
   slug: string
@@ -118,6 +122,7 @@ export function AdminProfileForm({
   phone: string
   email: string
   website: string
+  photoUrl?: string
   address: string
   cities: string[]
   specialties: string[]
@@ -132,6 +137,9 @@ export function AdminProfileForm({
 }) {
   const [state, action, pending] = useActionState(saveProfile, null as ProfileFormState)
   const [nameValue, setNameValue] = useState(name)
+  const [slugValue, setSlugValue] = useState(slug)
+  const [slugTouched, setSlugTouched] = useState(mode === "edit")
+  const creating = mode === "create"
 
   useEffect(() => {
     if (!state) return
@@ -168,7 +176,16 @@ export function AdminProfileForm({
             </div>
             <div className="grid gap-2">
               <Label htmlFor="name">Име</Label>
-              <Input id="name" name="name" defaultValue={name} maxLength={200} required />
+              <Input
+                id="name"
+                name="name"
+                defaultValue={name}
+                maxLength={200}
+                required
+                onChange={(event) => {
+                  if (creating && !slugTouched) setSlugValue(slugifyTitle(event.target.value, 160))
+                }}
+              />
             </div>
           </div>
         ) : (
@@ -180,7 +197,11 @@ export function AdminProfileForm({
               value={nameValue}
               maxLength={200}
               required
-              onChange={(event) => setNameValue(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value
+                setNameValue(next)
+                if (creating && !slugTouched) setSlugValue(slugifyTitle(next, 160))
+              }}
             />
             <p className="text-sm text-muted-foreground">На сайта: {cleanDisplayName(nameValue) || "—"}</p>
           </div>
@@ -196,6 +217,24 @@ export function AdminProfileForm({
                 </option>
               ))}
             </select>
+          </div>
+        ) : null}
+
+        {creating ? (
+          <div className="grid gap-2">
+            <Label htmlFor="slug">Адрес</Label>
+            <Input
+              id="slug"
+              name="slug"
+              value={slugValue}
+              maxLength={160}
+              required
+              onChange={(event) => {
+                setSlugTouched(true)
+                setSlugValue(slugifyTitle(event.target.value, 160))
+              }}
+            />
+            <p className="text-sm text-muted-foreground">/{slugValue || "adres"}</p>
           </div>
         ) : null}
 
@@ -236,6 +275,10 @@ export function AdminProfileForm({
           <Input id="website" name="website" defaultValue={website} placeholder="https://" inputMode="url" maxLength={300} />
         </div>
         <div className="grid gap-2">
+          <Label htmlFor="photo_url">Снимка (URL)</Label>
+          <Input id="photo_url" name="photo_url" type="url" inputMode="url" defaultValue={photoUrl} placeholder="https://" maxLength={500} />
+        </div>
+        <div className="grid gap-2">
           <Label htmlFor="address">Адрес</Label>
           <Input id="address" name="address" defaultValue={address} maxLength={300} />
         </div>
@@ -272,9 +315,11 @@ export function AdminProfileForm({
             <option value="draft">Чернова</option>
             <option value="archived">Архив</option>
           </select>
+          <p className="text-sm text-muted-foreground">Архивът скрива профила от справочника. Записът остава тук.</p>
         </div>
       </GlassCard>
 
+      {creating ? null : (
       <GlassCard variant="panel" className="grid gap-2 text-sm">
         <p>
           <span className="text-muted-foreground">Адрес: </span>
@@ -294,10 +339,18 @@ export function AdminProfileForm({
           {claimedBy || "—"}
         </p>
       </GlassCard>
+      )}
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
-        {pending ? "Запис..." : "Запази"}
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="submit" name="intent" value={creating ? "create" : "save"} size="lg" className="w-full sm:w-auto" disabled={pending}>
+          {pending ? "Запис..." : creating ? "Създай профил" : "Запази"}
+        </Button>
+        {!creating && status !== "archived" ? (
+          <Button type="submit" name="intent" value="archive" variant="outline" size="lg" className="w-full sm:w-auto" disabled={pending}>
+            Архивирай
+          </Button>
+        ) : null}
+      </div>
     </form>
   )
 }

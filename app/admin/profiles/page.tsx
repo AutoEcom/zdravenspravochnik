@@ -66,6 +66,17 @@ export default async function AdminProfilesPage({
 
   return (
     <AccountShell role="admin" eyebrow="Администрация" title="Профили">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <Link href="/admin/profiles/doctor/new" className={buttonVariants({ variant: "primary", className: "w-full sm:w-auto" })}>
+          Нов лекар
+        </Link>
+        <Link href="/admin/profiles/facility/new" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+          Ново заведение
+        </Link>
+        <Link href="/admin/profile-requests" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+          Заявки
+        </Link>
+      </div>
       <form action="/admin/profiles" className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
         <Input name="q" defaultValue={q} placeholder="Име, адрес или град" aria-label="Търсене" />
         <select name="kind" defaultValue={kind} aria-label="Вид" className={selectClass}>

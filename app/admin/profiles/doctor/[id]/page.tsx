@@ -53,6 +53,7 @@ export default async function EditDoctorPage({ params }: { params: Promise<{ id:
         phone={data.phone ?? ""}
         email={data.email ?? ""}
         website={data.website ?? ""}
+        photoUrl={data.photo_url ?? ""}
         address={data.address ?? ""}
         cities={data.cities ?? []}
         specialties={data.specialties ?? []}

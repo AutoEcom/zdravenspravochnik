@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { LoginForm } from "@/app/(auth)/login/login-form"
+import { buttonVariants } from "@/components/ui/button"
 import { LogoMark } from "@/components/layout/logo-mark"
 import { GlassCard } from "@/components/ui/glass-card"
 import { safeNextPath } from "@/lib/auth/paths"
@@ -49,6 +50,9 @@ export default async function LoginPage({
             </p>
           ) : null}
           <LoginForm next={next} />
+          <Link href="/add" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+            Добави профил
+          </Link>
           <Link href="/" className="text-sm text-primary hover:underline">
             Към началото
           </Link>

@@ -73,6 +73,9 @@ export function Header() {
               <Newspaper className="size-4" aria-hidden />
               Новини
             </Link>
+            <Link href="/add" className={linkClass}>
+              Добави профил
+            </Link>
             <DesktopReading />
           </nav>
 
@@ -105,6 +108,9 @@ export function Header() {
               <Link href="/novini" className={`${linkClass} inline-flex items-center gap-1.5`}>
                 <Newspaper className="size-4" aria-hidden />
                 Новини
+              </Link>
+              <Link href="/add" className={linkClass}>
+                Добави профил
               </Link>
               <MobileReading />
             </MobileNav>

@@ -148,6 +148,28 @@ export type ClaimRequest = {
   created_at: string
 }
 
+export type ProfileRequestStatus = "pending" | "approved" | "rejected"
+
+export type ProfileRequest = {
+  id: string
+  kind: "doctor" | "facility"
+  name: string
+  city_slug: string
+  specialty_slug: string | null
+  facility_type: FacilityType | null
+  phone: string
+  email: string
+  address: string | null
+  website: string | null
+  description: string | null
+  accepts_nhif: boolean
+  accepts_children: boolean
+  online_consultation: boolean
+  status: ProfileRequestStatus
+  created_at: string
+  updated_at: string
+}
+
 export type FacilityDoctor = {
   id: string
   facility_id: string
@@ -423,6 +445,28 @@ export type DoctorUpdate = Partial<DoctorInsert>
 export type FacilityUpdate = Partial<FacilityInsert>
 export type FacilityDoctorUpdate = Partial<FacilityDoctorInsert>
 export type ClaimRequestUpdate = Partial<ClaimRequestInsert>
+
+export type ProfileRequestInsert = {
+  id?: string
+  kind: "doctor" | "facility"
+  name: string
+  city_slug: string
+  specialty_slug?: string | null
+  facility_type?: FacilityType | null
+  phone: string
+  email: string
+  address?: string | null
+  website?: string | null
+  description?: string | null
+  accepts_nhif?: boolean
+  accepts_children?: boolean
+  online_consultation?: boolean
+  status?: ProfileRequestStatus
+  created_at?: string
+  updated_at?: string
+}
+
+export type ProfileRequestUpdate = Partial<ProfileRequestInsert>
 export type ArticleCategoryUpdate = Partial<ArticleCategoryInsert>
 export type ArticleUpdate = Partial<ArticleInsert>
 export type NewsUpdate = Partial<NewsInsert>
@@ -514,6 +558,7 @@ export type Database = {
         ]
       >
       article_categories: Table<ArticleCategory, ArticleCategoryInsert, ArticleCategoryUpdate, []>
+      profile_requests: Table<ProfileRequest, ProfileRequestInsert, ProfileRequestUpdate, []>
       news: Table<
         News,
         NewsInsert,

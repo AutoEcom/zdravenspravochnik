@@ -56,6 +56,7 @@ export default async function EditFacilityPage({ params }: { params: Promise<{ i
         phone={data.phone ?? ""}
         email={data.email ?? ""}
         website={data.website ?? ""}
+        photoUrl={data.photo_url ?? ""}
         address={data.address ?? ""}
         cities={data.cities ?? []}
         specialties={data.specialties ?? []}

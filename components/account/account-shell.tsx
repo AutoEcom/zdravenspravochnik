@@ -44,6 +44,11 @@ export function AccountShell({
               </Link>
             ) : null}
             {role === "admin" ? (
+              <Link href="/admin/profile-requests" className={linkClass}>
+                Заявки
+              </Link>
+            ) : null}
+            {role === "admin" ? (
               <Link href="/admin/articles" className={linkClass}>
                 Статии
               </Link>

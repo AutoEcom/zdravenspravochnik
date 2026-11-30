@@ -49,6 +49,7 @@ const directory = [
   { href: "/novini", label: "Новини" },
   { href: "/search", label: "Търсене" },
   { href: "/claim", label: "Заяви профил" },
+  { href: "/add", label: "Добави профил" },
 ]
 
 const reading = [
