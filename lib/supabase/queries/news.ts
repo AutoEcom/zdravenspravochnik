@@ -20,7 +20,7 @@ export type NewsListItem = {
 }
 
 const listColumns =
-  "id, slug, title, excerpt, content, published_at, cover_url, cover_image_url, og_image_url, source_name, source_url, is_featured"
+  "id, slug, title, excerpt, published_at, cover_url, cover_image_url, og_image_url, source_name, source_url, is_featured"
 
 function toListItem(row: {
   id: string
@@ -40,7 +40,7 @@ function toListItem(row: {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    excerpt: cardExcerpt(row.excerpt, row.content),
+    excerpt: cardExcerpt(row.excerpt),
     published_at: row.published_at,
     cover_url: row.cover_url,
     cover_image_url: row.cover_image_url,

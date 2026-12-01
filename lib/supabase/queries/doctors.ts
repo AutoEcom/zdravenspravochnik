@@ -1,6 +1,28 @@
 import type { Doctor } from "@/types/database"
 
+import { PAGE_SIZE } from "@/lib/content/listing"
 import { createClient } from "@/lib/supabase/server"
+
+const cardColumns =
+  "id, slug, full_name, title, specialties, cities, rating, review_count, view_count, short_description, accepts_nhif, accepts_children, online_consultation, is_premium, is_claimed"
+
+export type DoctorCardRow = {
+  id: string
+  slug: string
+  full_name: string
+  title: string | null
+  specialties: string[]
+  cities: string[]
+  rating: number
+  review_count: number
+  view_count: number
+  short_description: string | null
+  accepts_nhif: boolean
+  accepts_children: boolean
+  online_consultation: boolean
+  is_premium: boolean
+  is_claimed: boolean
+}
 
 export async function getDoctorBySlug(slug: string): Promise<Doctor | null> {
   const supabase = await createClient()
@@ -34,44 +56,55 @@ export async function getSpecialtyDoctorCities(specialty: string, aliases?: stri
   return (data ?? []).map((row) => row.cities ?? [])
 }
 
+function pageBounds(page: number) {
+  const current = page > 0 ? Math.floor(page) : 1
+  const from = (current - 1) * PAGE_SIZE
+  return { from, to: from + PAGE_SIZE - 1 }
+}
+
 export async function getDoctorsBySpecialtyAndCity(
   specialty: string,
   city: string,
   specialtyAliases?: string[],
-  cityAliases?: string[]
-): Promise<Doctor[]> {
+  cityAliases?: string[],
+  page = 1,
+): Promise<{ rows: DoctorCardRow[]; total: number }> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const bounds = pageBounds(page)
+  const { data, error, count } = await supabase
     .from("doctors")
-    .select("*")
+    .select(cardColumns, { count: "exact" })
     .eq("status", "published")
     .overlaps("specialties", slugs(specialtyAliases, specialty))
     .overlaps("cities", slugs(cityAliases, city))
     .order("is_premium", { ascending: false })
     .order("rating", { ascending: false })
+    .order("id", { ascending: true })
+    .range(bounds.from, bounds.to)
 
-  if (error) {
-    throw error
-  }
-
-  return data ?? []
+  if (error) throw error
+  return { rows: data ?? [], total: count ?? 0 }
 }
 
-export async function getDoctorsBySpecialty(specialty: string, aliases?: string[]): Promise<Doctor[]> {
+export async function getDoctorsBySpecialty(
+  specialty: string,
+  aliases?: string[],
+  page = 1,
+): Promise<{ rows: DoctorCardRow[]; total: number }> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const bounds = pageBounds(page)
+  const { data, error, count } = await supabase
     .from("doctors")
-    .select("*")
+    .select(cardColumns, { count: "exact" })
     .eq("status", "published")
     .overlaps("specialties", slugs(aliases, specialty))
     .order("is_premium", { ascending: false })
     .order("rating", { ascending: false })
+    .order("id", { ascending: true })
+    .range(bounds.from, bounds.to)
 
-  if (error) {
-    throw error
-  }
-
-  return data ?? []
+  if (error) throw error
+  return { rows: data ?? [], total: count ?? 0 }
 }
 
 export async function getDoctorsInCity(

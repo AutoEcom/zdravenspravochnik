@@ -54,9 +54,9 @@ export const ARTICLE_PAGE_SIZE = 12
 const HOME_SLUGS = ["jensko-zdrave", "detsko-zdrave", "simptomi-i-sastoyaniya", "saveti-predi-pregled"]
 
 const listColumns =
-  "id, slug, title, excerpt, content, published_at, cover_url, cover_image_url, category_id, source, is_sponsored" as const
+  "id, slug, title, excerpt, published_at, cover_url, cover_image_url, category_id, source, is_sponsored" as const
 const listColumnsWithoutSponsor =
-  "id, slug, title, excerpt, content, published_at, cover_url, cover_image_url, category_id, source" as const
+  "id, slug, title, excerpt, published_at, cover_url, cover_image_url, category_id, source" as const
 
 type ListRow = {
   id: string
@@ -87,17 +87,9 @@ function toListItem(article: ListRow | Article): ArticleListItem {
   }
 }
 
-export async function getPublishedArticles(limit = 3): Promise<Article[]> {
+export async function getPublishedArticles(limit = 3): Promise<ArticleListItem[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("articles")
-    .select("*")
-    .eq("status", "published")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(limit)
-
-  if (error) throw error
-  return data ?? []
+  return loadArticleList(supabase, { limit })
 }
 
 export async function getArticleCatalog(): Promise<PublicCategory[]> {
@@ -220,7 +212,7 @@ async function loadArticleList(
 
   const fallback = await supabase
     .from("articles")
-    .select("id, slug, title, excerpt, content, published_at, cover_url, cover_image_url")
+    .select("id, slug, title, excerpt, published_at, cover_url, cover_image_url")
     .eq("status", "published")
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(options.limit)
@@ -305,7 +297,7 @@ export async function getReadingDigest(): Promise<ReadingDigest> {
     categories = await getArticleCatalog()
     counts = await countPublishedByCategory()
   } catch {
-    const latest = (await getPublishedArticles(3)).map(toListItem)
+    const latest = await getPublishedArticles(3)
     return { ...stats, groups: [], latest }
   }
 
@@ -321,7 +313,7 @@ export async function getReadingDigest(): Promise<ReadingDigest> {
   const chosen = [...preferred, ...rest].slice(0, 4)
 
   if (chosen.length === 0) {
-    const latest = (await getPublishedArticles(3)).map(toListItem)
+    const latest = await getPublishedArticles(3)
     return { ...stats, articleCount, groups: [], latest }
   }
 
@@ -337,7 +329,7 @@ export async function getReadingDigest(): Promise<ReadingDigest> {
     .limit(40)
 
   if (error) {
-    const latest = (await getPublishedArticles(3)).map(toListItem)
+    const latest = await getPublishedArticles(3)
     return { ...stats, articleCount, groups: [], latest }
   }
   const rows = (data ?? []).map((article) => toListItem(article))

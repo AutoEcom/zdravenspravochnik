@@ -1,8 +1,10 @@
+import { cache } from "react"
+import { unstable_cache } from "next/cache"
+import { createClient } from "@supabase/supabase-js"
+
 import { humanLabel, specialtyDisplay } from "@/lib/content/normalize"
 import { popularCities, popularSpecialties, labelFromSlug } from "@/lib/content/placeholders"
-import { getCities, getSpecialties } from "@/lib/supabase/queries"
-import { getPublishedTerms } from "@/lib/supabase/queries/search"
-import { safeQuery } from "@/lib/supabase/safe"
+import type { Database } from "@/types/database"
 
 export type CatalogOption = {
   name: string
@@ -95,18 +97,69 @@ function withAliases(items: readonly { name: string; slug: string; description?:
   return items.map((item) => ({ ...item, description: item.description ?? null, aliases: [item.slug] }))
 }
 
-export async function getSearchOptions() {
-  const [specialtyRows, cityRows, used] = await Promise.all([
-    safeQuery(getSpecialties, []),
-    safeQuery(getCities, []),
-    safeQuery(getPublishedTerms, { specialties: [], cities: [] }),
-  ])
+type CatalogRow = { name: string; slug: string; description?: string | null }
 
-  const specialties = uniqueCatalogOptions(specialtyRows, used.specialties, "specialty")
-  const cities = uniqueCatalogOptions(cityRows, used.cities, "city")
+function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return null
+  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}
+
+async function publishedTerms(supabase: NonNullable<ReturnType<typeof publicClient>>, table: "doctors" | "facilities") {
+  const specialties: string[] = []
+  const cities: string[] = []
+  const pageSize = 1000
+  let from = 0
+
+  while (true) {
+    const { data, error } = await supabase
+      .from(table)
+      .select("specialties, cities")
+      .eq("status", "published")
+      .range(from, from + pageSize - 1)
+    if (error || !data?.length) break
+    for (const row of data) {
+      for (const slug of row.specialties ?? []) specialties.push(slug)
+      for (const slug of row.cities ?? []) cities.push(slug)
+    }
+    if (data.length < pageSize) break
+    from += pageSize
+  }
+
+  return { specialties, cities }
+}
+
+const loadSearchCatalog = unstable_cache(
+  async () => {
+    const supabase = publicClient()
+    if (!supabase) return { specialtyRows: [] as CatalogRow[], cityRows: [] as CatalogRow[], specialties: [] as string[], cities: [] as string[] }
+
+    const [specialtyResult, cityResult, doctorTerms, facilityTerms] = await Promise.all([
+      supabase.from("specialties").select("name, slug, description").order("name", { ascending: true }),
+      supabase.from("cities").select("name, slug").order("name", { ascending: true }),
+      publishedTerms(supabase, "doctors"),
+      publishedTerms(supabase, "facilities"),
+    ])
+
+    return {
+      specialtyRows: specialtyResult.error ? [] : (specialtyResult.data ?? []),
+      cityRows: cityResult.error ? [] : (cityResult.data ?? []),
+      specialties: [...doctorTerms.specialties, ...facilityTerms.specialties],
+      cities: [...doctorTerms.cities, ...facilityTerms.cities],
+    }
+  },
+  ["search-options"],
+  { revalidate: 900 },
+)
+
+export const getSearchOptions = cache(async () => {
+  const loaded = await loadSearchCatalog()
+  const specialties = uniqueCatalogOptions(loaded.specialtyRows, loaded.specialties, "specialty")
+  const cities = uniqueCatalogOptions(loaded.cityRows, loaded.cities, "city")
 
   return {
     specialties: specialties.length > 0 ? specialties : withAliases(popularSpecialties),
     cities: cities.length > 0 ? cities : withAliases(popularCities),
   }
-}
+})

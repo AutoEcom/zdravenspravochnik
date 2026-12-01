@@ -62,7 +62,22 @@ function summaryText(short: string | null | undefined, long: string | null | und
 }
 
 export function presentDoctor(
-  doctor: Doctor,
+  doctor: Pick<
+    Doctor,
+    | "slug"
+    | "full_name"
+    | "title"
+    | "specialties"
+    | "cities"
+    | "rating"
+    | "review_count"
+    | "short_description"
+    | "accepts_nhif"
+    | "accepts_children"
+    | "online_consultation"
+    | "is_premium"
+    | "is_claimed"
+  > & { view_count?: number | null; bio?: string | null },
   specialties: readonly NamedSlug[],
   cities: readonly NamedSlug[]
 ): DoctorSummary {

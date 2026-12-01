@@ -4,7 +4,9 @@ import Link from "next/link"
 import { CityPills } from "@/components/category/city-pills"
 import { DoctorCard } from "@/components/doctors/doctor-card"
 import { createPageMetadata } from "@/components/seo/page-meta"
+import { ListingPagination } from "@/components/search/listing-pagination"
 import { getSearchOptions, optionAliases } from "@/lib/content/catalog"
+import { formatCount, parsePage, withPage } from "@/lib/content/listing"
 import { catalogName } from "@/lib/content/placeholders"
 import { presentDoctor } from "@/lib/content/present"
 import { specialtyCityPills } from "@/lib/content/specialty-cities"
@@ -13,34 +15,41 @@ import { safeQuery } from "@/lib/supabase/safe"
 
 type SpecialtyCityPageProps = {
   params: Promise<{ specialty: string; city: string }>
+  searchParams: Promise<{ page?: string }>
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: SpecialtyCityPageProps): Promise<Metadata> {
   const { specialty, city } = await params
+  const page = parsePage((await searchParams).page)
   const { specialties, cities } = await getSearchOptions()
   const specialtyName = catalogName(specialties, specialty)
   const cityName = catalogName(cities, city)
+  const path = `/category/specialisti/${specialty}/${city}`
 
   return createPageMetadata({
-    title: `${specialtyName} в ${cityName}`,
+    title: page > 1 ? `${specialtyName} в ${cityName} — страница ${page}` : `${specialtyName} в ${cityName}`,
     description: `Лекари по ${specialtyName.toLowerCase()} в ${cityName}. Профили и контакти от Здравен справочник.`,
-    path: `/category/specialisti/${specialty}/${city}`,
+    path: page > 1 ? withPage(path, {}, page) : path,
+    index: page === 1,
   })
 }
 
-export default async function SpecialtyCityListingPage({ params }: SpecialtyCityPageProps) {
+export default async function SpecialtyCityListingPage({ params, searchParams }: SpecialtyCityPageProps) {
   const { specialty, city } = await params
+  const page = parsePage((await searchParams).page)
   const { specialties, cities } = await getSearchOptions()
   const specialtyName = catalogName(specialties, specialty)
   const cityName = catalogName(cities, city)
   const specialtyKeys = optionAliases(specialties, specialty)
   const cityKeys = optionAliases(cities, city)
-  const [doctors, doctorCities] = await Promise.all([
-    safeQuery(() => getDoctorsBySpecialtyAndCity(specialty, city, specialtyKeys, cityKeys), []),
+  const [result, doctorCities] = await Promise.all([
+    safeQuery(() => getDoctorsBySpecialtyAndCity(specialty, city, specialtyKeys, cityKeys, page), { rows: [], total: 0 }),
     safeQuery(() => getSpecialtyDoctorCities(specialty, specialtyKeys), []),
   ])
+  const doctors = result.rows
   const pills = specialtyCityPills(doctorCities, cities)
 
   return (
@@ -57,6 +66,11 @@ export default async function SpecialtyCityListingPage({ params }: SpecialtyCity
         <p className="mt-4 text-muted-foreground">
           Публикувани специалисти за тази комбинация от специалност и град.
         </p>
+        {result.total > 0 ? (
+          <p className="mt-2 text-sm font-medium">
+            Намерени <span className="tabular-nums">{formatCount(result.total)}</span> специалисти
+          </p>
+        ) : null}
       </div>
       <CityPills specialty={specialty} cities={pills} active={city} />
       {doctors.length > 0 ? (
@@ -68,8 +82,18 @@ export default async function SpecialtyCityListingPage({ params }: SpecialtyCity
             ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">Все още няма публикувани профили за тази специалност и град.</p>
+        <p className="text-muted-foreground">
+          {result.total > 0
+            ? "Няма профили на тази страница."
+            : "Все още няма публикувани профили за тази специалност и град."}
+        </p>
       )}
+      <ListingPagination
+        page={page}
+        total={result.total}
+        path={`/category/specialisti/${specialty}/${city}`}
+        params={{}}
+      />
     </main>
   )
 }
