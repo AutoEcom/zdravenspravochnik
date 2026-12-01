@@ -1,4 +1,4 @@
-import { operator } from "@/lib/operator"
+import { notificationInbox, sendEmail } from "@/lib/email/send"
 
 export type ProfileRequestMail = {
   kind: "doctor" | "facility"
@@ -21,10 +21,6 @@ function line(label: string, value: string) {
 }
 
 export async function deliverProfileRequest(input: ProfileRequestMail) {
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.RESEND_FROM?.trim()
-  if (!apiKey || !from) throw new Error("Имейлът не беше изпратен.")
-
   const text = [
     line("Вид", input.kind === "doctor" ? "Специалист" : "Заведение"),
     line("Име", input.name),
@@ -42,20 +38,10 @@ export async function deliverProfileRequest(input: ProfileRequestMail) {
     .filter(Boolean)
     .join("\n")
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [operator.email],
-      reply_to: input.email,
-      subject: `[Профил] ${input.name}`,
-      text,
-    }),
+  await sendEmail({
+    to: notificationInbox(),
+    replyTo: input.email,
+    subject: `[Профил] ${input.name}`,
+    text,
   })
-
-  if (!response.ok) throw new Error("Имейлът не беше изпратен.")
 }

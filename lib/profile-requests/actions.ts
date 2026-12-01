@@ -134,8 +134,9 @@ export async function submitProfileRequest(
       acceptsChildren: Boolean(input.acceptsChildren),
       onlineConsultation: Boolean(input.onlineConsultation),
     })
-  } catch {
-    console.error("profile request email failed")
+  } catch (error) {
+    const message = error instanceof Error && error.message ? error.message : "Имейлът не беше изпратен."
+    return { ok: false, error: `${message} Заявката е записана.` }
   }
 
   return { ok: true }

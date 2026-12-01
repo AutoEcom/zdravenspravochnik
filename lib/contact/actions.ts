@@ -74,8 +74,9 @@ export async function submitContact(input: ContactInput): Promise<{ ok: true } |
       budget: kind === "partner" ? budget : "",
       message,
     })
-  } catch {
-    return { ok: false, error: "Имейлът не беше изпратен. Опитайте отново." }
+  } catch (error) {
+    const message = error instanceof Error && error.message ? error.message : "Имейлът не беше изпратен. Опитайте отново."
+    return { ok: false, error: message }
   }
 
   return { ok: true }

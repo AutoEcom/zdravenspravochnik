@@ -394,8 +394,9 @@ export async function startClaim(input: {
       requestId: saved.requestId,
       purpose: matchesListing ? "claim" : "review",
     }
-  } catch {
-    return { status: "error", message: "Имейлът с кода не беше изпратен." }
+  } catch (error) {
+    const message = error instanceof Error && error.message ? error.message : "Имейлът с кода не беше изпратен."
+    return { status: "error", message }
   }
 }
 
