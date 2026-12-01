@@ -7,6 +7,16 @@ import { defaultOgImagePath } from "@/components/seo/page-meta"
 import { operator } from "@/lib/operator"
 import { absoluteUrl, canonicalUrl, siteConfig } from "@/lib/site"
 
+function schemaDescription(...values: Array<string | null | undefined>) {
+  const source = values.find((value) => value?.trim()) ?? ""
+  const text = source
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  return text.slice(0, 300) || undefined
+}
+
 function defined<T extends Record<string, unknown>>(value: T) {
   return Object.fromEntries(
     Object.entries(value).filter(([, entry]) => {
@@ -102,7 +112,7 @@ export function physicianJsonLd(
     honorificPrefix: doctor.title,
     url: pageUrl,
     mainEntityOfPage: pageUrl,
-    description: doctor.short_description || doctor.bio,
+    description: schemaDescription(doctor.short_description, doctor.bio),
     image: doctor.photo_url,
     telephone: doctor.phone,
     email: doctor.email,
@@ -149,7 +159,7 @@ export function medicalClinicJsonLd(
     name: cleanDisplayName(facility.name),
     url: pageUrl,
     mainEntityOfPage: pageUrl,
-    description: facility.short_description || facility.description,
+    description: schemaDescription(facility.short_description, facility.description),
     image: facility.photo_url,
     telephone: facility.phone,
     email: facility.email,

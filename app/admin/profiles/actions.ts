@@ -9,7 +9,7 @@ import { slugifyTitle } from "@/lib/content/slug"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getCities, getSpecialties } from "@/lib/supabase/queries"
 import { safeQuery } from "@/lib/supabase/safe"
-import type { DoctorInsert, DoctorUpdate, FacilityInsert, FacilityType, FacilityUpdate, PublishStatus } from "@/types/database"
+import type { DoctorInsert, DoctorUpdate, FacilityInsert, FacilityType, FacilityUpdate, PublishStatus, WorkingHours } from "@/types/database"
 
 export type ProfileFormState = { ok: boolean; message: string } | null
 
@@ -44,6 +44,27 @@ function optionalHttps(value: string) {
   if (!value) return { value: null as string | null }
   if (!/^https:\/\/\S+$/i.test(value)) return { error: "Снимката трябва да е адрес с https://." }
   return { value }
+}
+
+const hourDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const
+
+function parseHours(formData: FormData): { hours: WorkingHours } | { error: string } {
+  const hours: WorkingHours = {}
+  for (const day of hourDays) {
+    const closed = formData.get(`${day}_closed`) === "on"
+    const open = String(formData.get(`${day}_open`) ?? "").trim()
+    const close = String(formData.get(`${day}_close`) ?? "").trim()
+    const clock = (value: string) => {
+      const match = /^(\d{2}:\d{2})(?::\d{2})?$/.exec(value)
+      return value === "" ? "" : match?.[1] ?? null
+    }
+    const openTime = clock(open)
+    const closeTime = clock(close)
+    if (openTime === null || closeTime === null) return { error: "Работното време трябва да е във формат ЧЧ:ММ." }
+    if (closed) hours[day] = { closed: true, open: null, close: null }
+    else if (openTime || closeTime) hours[day] = { closed: false, open: openTime || null, close: closeTime || null }
+  }
+  return { hours }
 }
 
 const reservedSlugs = new Set([
@@ -108,6 +129,8 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   if (creating && kind === "doctor" && requestedSpecialties.length === 0) {
     return { ok: false, message: "Изберете поне една специалност." }
   }
+  const parsedHours = parseHours(formData)
+  if (!("hours" in parsedHours)) return { ok: false, message: parsedHours.error }
 
   const admin = createAdminClient()
   const shared = {
@@ -121,6 +144,8 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
     accepts_children: flag(formData, "accepts_children"),
     online_consultation: flag(formData, "online_consultation"),
     is_featured: flag(formData, "is_featured"),
+    is_premium: flag(formData, "is_premium"),
+    working_hours: parsedHours.hours,
     status,
   }
 
@@ -228,6 +253,32 @@ async function slugTaken(admin: ReturnType<typeof createAdminClient>, slug: stri
     admin.from("articles").select("id").eq("slug", slug).maybeSingle(),
   ])
   return Boolean(doctors.data || facilities.data || articles.data)
+}
+
+export async function deleteProfile(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
+  const { user, profile } = await getSessionProfile()
+  if (!user || profile?.role !== "admin") return { ok: false, message: "Само администратор може да изтрива профили." }
+
+  const kind = String(formData.get("kind") ?? "")
+  const id = String(formData.get("id") ?? "").trim()
+  if ((kind !== "doctor" && kind !== "facility") || !/^[0-9a-f-]{36}$/i.test(id)) {
+    return { ok: false, message: "Профилът не е намерен." }
+  }
+  if (formData.get("confirm_delete") !== "yes") return { ok: false, message: "Потвърдете изтриването." }
+
+  const admin = createAdminClient()
+  const table = kind === "doctor" ? "doctors" : "facilities"
+  const { data: current, error: loadError } = await admin.from(table).select("slug").eq("id", id).maybeSingle()
+  if (loadError || !current) return { ok: false, message: "Профилът не е намерен." }
+
+  const { error: claimError } = await admin.from("claim_requests").delete().eq("target_type", kind).eq("target_id", id)
+  if (claimError) return { ok: false, message: "Профилът не беше изтрит." }
+
+  const { error } = await admin.from(table).delete().eq("id", id)
+  if (error) return { ok: false, message: "Профилът не беше изтрит." }
+
+  revalidateProfile(current.slug)
+  redirect("/admin/profiles")
 }
 
 function revalidateProfile(slug: string) {

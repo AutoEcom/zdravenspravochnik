@@ -49,6 +49,8 @@ export default async function NewFacilityPage() {
         acceptsChildren={false}
         onlineConsultation={false}
         featured={false}
+        premium={false}
+        hours={{}}
         status="draft"
         facilityType="clinic"
       />

@@ -5,7 +5,7 @@ import { useActionState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 
-import { saveProfile, type ProfileFormState } from "@/app/admin/profiles/actions"
+import { deleteProfile, saveProfile, type ProfileFormState } from "@/app/admin/profiles/actions"
 import { buttonVariants } from "@/components/ui/button"
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -13,7 +13,17 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cleanDisplayName } from "@/lib/content/display-name"
 import { slugifyTitle } from "@/lib/content/slug"
-import type { FacilityType, PublishStatus } from "@/types/database"
+import type { FacilityType, PublishStatus, WorkingHours } from "@/types/database"
+
+const hourDays: { key: keyof WorkingHours; label: string }[] = [
+  { key: "monday", label: "Понеделник" },
+  { key: "tuesday", label: "Вторник" },
+  { key: "wednesday", label: "Сряда" },
+  { key: "thursday", label: "Четвъртък" },
+  { key: "friday", label: "Петък" },
+  { key: "saturday", label: "Събота" },
+  { key: "sunday", label: "Неделя" },
+]
 
 const fieldClass =
   "w-full rounded-2xl border border-slate-200/80 bg-white/70 px-3.5 py-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -105,6 +115,8 @@ export function AdminProfileForm({
   acceptsChildren,
   onlineConsultation,
   featured,
+  premium,
+  hours,
   status,
   facilityType,
 }: {
@@ -132,10 +144,13 @@ export function AdminProfileForm({
   acceptsChildren: boolean
   onlineConsultation: boolean
   featured: boolean
+  premium: boolean
+  hours: WorkingHours
   status: PublishStatus
   facilityType: FacilityType
 }) {
   const [state, action, pending] = useActionState(saveProfile, null as ProfileFormState)
+  const [deleteState, deleteAction, deletePending] = useActionState(deleteProfile, null as ProfileFormState)
   const [nameValue, setNameValue] = useState(name)
   const [slugValue, setSlugValue] = useState(slug)
   const [slugTouched, setSlugTouched] = useState(mode === "edit")
@@ -147,7 +162,14 @@ export function AdminProfileForm({
     else toast.error(state.message)
   }, [state])
 
+  useEffect(() => {
+    if (!deleteState) return
+    if (deleteState.ok) toast.success(deleteState.message)
+    else toast.error(deleteState.message)
+  }, [deleteState])
+
   return (
+    <>
     <form action={action} className="grid gap-4">
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
@@ -307,6 +329,10 @@ export function AdminProfileForm({
             <input type="checkbox" name="is_featured" defaultChecked={featured} className="size-4 accent-primary" />
             Препоръчан
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="is_premium" defaultChecked={premium} className="size-4 accent-primary" />
+            Премиум
+          </label>
         </fieldset>
         <div className="grid gap-2">
           <Label htmlFor="status">Статус</Label>
@@ -316,6 +342,31 @@ export function AdminProfileForm({
             <option value="archived">Архив</option>
           </select>
           <p className="text-sm text-muted-foreground">Архивът скрива профила от справочника. Записът остава тук.</p>
+        </div>
+      </GlassCard>
+
+      <GlassCard variant="panel">
+        <h2 className="text-lg font-semibold">Работно време</h2>
+        <div className="mt-4 grid gap-3">
+          {hourDays.map((day) => {
+            const schedule = hours[day.key]
+            return (
+              <div key={day.key} className="grid gap-2 rounded-xl bg-white/50 p-3 sm:grid-cols-[8rem_1fr_1fr_auto] sm:items-center">
+                <span className="text-sm font-medium">{day.label}</span>
+                <Input aria-label={`${day.label} от`} name={`${day.key}_open`} type="time" defaultValue={schedule?.open ?? ""} />
+                <Input aria-label={`${day.label} до`} name={`${day.key}_close`} type="time" defaultValue={schedule?.close ?? ""} />
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name={`${day.key}_closed`}
+                    defaultChecked={schedule?.closed === true}
+                    className="size-4 accent-primary"
+                  />
+                  Затворено
+                </label>
+              </div>
+            )
+          })}
         </div>
       </GlassCard>
 
@@ -342,15 +393,34 @@ export function AdminProfileForm({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" name="intent" value={creating ? "create" : "save"} size="lg" className="w-full sm:w-auto" disabled={pending}>
+        <Button type="submit" name="intent" value={creating ? "create" : "save"} size="lg" className="w-full sm:w-auto" disabled={pending || deletePending}>
           {pending ? "Запис..." : creating ? "Създай профил" : "Запази"}
         </Button>
         {!creating && status !== "archived" ? (
-          <Button type="submit" name="intent" value="archive" variant="outline" size="lg" className="w-full sm:w-auto" disabled={pending}>
+          <Button type="submit" name="intent" value="archive" variant="outline" size="lg" className="w-full sm:w-auto" disabled={pending || deletePending}>
             Архивирай
           </Button>
         ) : null}
       </div>
     </form>
+
+    {creating ? null : (
+      <form action={deleteAction} className="grid gap-3 rounded-2xl border border-danger/20 bg-white/70 p-4">
+        <input type="hidden" name="kind" value={kind} />
+        <input type="hidden" name="id" value={id} />
+        <p className="text-sm font-medium">Изтриване</p>
+        <p className="text-sm text-muted-foreground">
+          Профилът се маха от справочника заедно с отзивите и заявките за заемане. Архивът само го скрива.
+        </p>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="confirm_delete" value="yes" required className="mt-0.5 size-4 accent-primary" />
+          Потвърждавам, че профилът се изтрива завинаги
+        </label>
+        <Button type="submit" variant="destructive" size="lg" className="w-full sm:w-auto" disabled={pending || deletePending}>
+          {deletePending ? "Изтриване..." : "Изтрий профила"}
+        </Button>
+      </form>
+    )}
+    </>
   )
 }

@@ -63,6 +63,8 @@ export default async function EditDoctorPage({ params }: { params: Promise<{ id:
         acceptsChildren={data.accepts_children}
         onlineConsultation={data.online_consultation}
         featured={data.is_featured}
+        premium={data.is_premium}
+        hours={data.working_hours ?? {}}
         status={status}
         facilityType={"other" satisfies FacilityType}
       />
