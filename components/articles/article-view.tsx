@@ -164,7 +164,7 @@ export function ArticleView({
             Към специалистите
           </Link>
         </GlassCard>
-        <AdSlot />
+        <AdSlot slot="article-sidebar" />
       </div>
     </main>
   )

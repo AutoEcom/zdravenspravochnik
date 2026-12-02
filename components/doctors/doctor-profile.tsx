@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Star } from "lucide-react"
 
+import { AdSlot } from "@/components/articles/ad-slot"
 import { DoctorCard, type DoctorSummary } from "@/components/doctors/doctor-card"
 import { OpeningHours, openingHourRows } from "@/components/profiles/opening-hours"
 import { PlaceCard } from "@/components/profiles/place-card"
@@ -60,7 +61,7 @@ export function DoctorProfile({
   ]
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 pb-48 sm:py-14 md:pb-16">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 pb-48 sm:py-14 md:pb-16 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
       <JsonLd
         data={[
           physicianJsonLd(doctor, { specialties: specialtyNames, locality }),
@@ -69,6 +70,7 @@ export function DoctorProfile({
         ]}
       />
 
+      <div className="flex min-w-0 flex-col gap-6">
       <GlassCard variant="strong" className="flex flex-col gap-5 sm:flex-row sm:items-start">
         {doctor.photo_url ? (
           <Image
@@ -164,7 +166,13 @@ export function DoctorProfile({
           ) : null}
         </GlassCard>
       ) : null}
+      </div>
 
+      <aside className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+        <AdSlot slot="profile-sidebar" />
+      </aside>
+
+      <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
       <ProfileReviews
         doctorId={doctor.id}
         slug={doctor.slug}
@@ -187,6 +195,7 @@ export function DoctorProfile({
       ) : null}
 
       <ProfileFaq items={faqs} />
+      </div>
     </main>
   )
 }

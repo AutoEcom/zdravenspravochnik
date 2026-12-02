@@ -94,6 +94,7 @@ export function NewsView({
               <ShareButton title={item.title} url={absoluteUrl(path)} className="h-9 w-auto px-3" />
             </div>
           </header>
+          <AdSlot slot="news-top" />
           {cover ? (
             <div className="aspect-video overflow-hidden rounded-2xl bg-white/40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,6 +104,7 @@ export function NewsView({
           <GlassCard variant="panel">
             <ArticleBody content={item.content} ads={false} />
           </GlassCard>
+          <AdSlot slot="news-bottom" />
           <p className="text-sm text-muted-foreground">
             Новината е информативна и не замества преглед, диагноза или назначение от лекар.
           </p>
@@ -159,7 +161,6 @@ export function NewsView({
             </ul>
           </GlassCard>
         ) : null}
-        <AdSlot />
         <GlassCard variant="panel" className="flex flex-col gap-3">
           <h2 className="text-lg">Полезно</h2>
           <ul className="grid gap-1">

@@ -111,7 +111,7 @@ export function ArticleBody({ content, ads = true }: { content: string; ads?: bo
         {blocks.map((block, index) => (
           <Fragment key={index}>
             <div dangerouslySetInnerHTML={{ __html: block }} />
-            {index === slot ? <AdSlot /> : null}
+            {index === slot ? <AdSlot slot="article-in-content" /> : null}
           </Fragment>
         ))}
       </div>
@@ -130,7 +130,7 @@ export function ArticleBody({ content, ads = true }: { content: string; ads?: bo
       {blocks.map((block, blockIndex) => (
         <Fragment key={blockIndex}>
           <Block block={block} blockIndex={blockIndex} />
-          {blockIndex === slot ? <AdSlot /> : null}
+          {blockIndex === slot ? <AdSlot slot="article-in-content" /> : null}
         </Fragment>
       ))}
     </div>
