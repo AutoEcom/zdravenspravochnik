@@ -39,7 +39,15 @@ const nextConfig: NextConfig = {
         { source: `${item}/`, destination, statusCode: 301 },
       ])
     })
+    const vitaminArticle = "как-да-разберем-че-имаме-недостиг-на-ви"
+    const vitaminSources = [`/${vitaminArticle}`, `/${encodeURIComponent(vitaminArticle)}`]
+    const vitaminRedirects = vitaminSources.flatMap((source) => [
+      { source, destination: "/lipsa-na-vitamini", statusCode: 301 as const },
+      { source: `${source}/`, destination: "/lipsa-na-vitamini", statusCode: 301 as const },
+    ])
+
     return [
+      ...vitaminRedirects,
       { source: "/sitemap_index.xml", destination: "https://zdravenspravochnik.com/sitemap.xml", statusCode: 301 },
       { source: "/sitemap_index.xml/", destination: "https://zdravenspravochnik.com/sitemap.xml", statusCode: 301 },
       { source: "/zashto-da-se-vkliucha", destination: "/add", statusCode: 301 },

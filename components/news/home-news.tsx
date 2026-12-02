@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Newspaper } from "lucide-react"
 
-import { NewsCard } from "@/components/news/news-card"
+import { HomeNewsSlider } from "@/components/news/home-news-slider"
 import { buttonVariants } from "@/components/ui/button"
 import type { NewsListItem } from "@/lib/supabase/queries/news"
 
@@ -24,13 +24,7 @@ export function HomeNews({ items }: { items: NewsListItem[] }) {
           Всички новини
         </Link>
       </div>
-      <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((item) => (
-          <li key={item.id} className="w-[min(88vw,24rem)] shrink-0 snap-start">
-            <NewsCard item={item} size="feed" />
-          </li>
-        ))}
-      </ul>
+      <HomeNewsSlider items={items} />
     </section>
   )
 }

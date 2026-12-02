@@ -17,6 +17,9 @@ const headerSearchClass =
 const linkClass =
   "rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-primary/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
 
+const addProfileClass =
+  "h-11 shrink-0 items-center justify-center rounded-xl border border-primary bg-primary/10 px-4 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+
 const directory = [
   { href: "/specialisti", label: "Специалисти" },
   { href: "/zavedenia", label: "Здравни заведения" },
@@ -73,13 +76,13 @@ export function Header() {
               <Newspaper className="size-4" aria-hidden />
               Новини
             </Link>
-            <Link href="/add" className={linkClass}>
-              Добави профил
-            </Link>
             <DesktopReading />
           </nav>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <Link href="/add" className={`${addProfileClass} hidden sm:inline-flex`}>
+              Добави профил
+            </Link>
             <HeaderAuth />
             <Link
               href="/search"
@@ -109,7 +112,7 @@ export function Header() {
                 <Newspaper className="size-4" aria-hidden />
                 Новини
               </Link>
-              <Link href="/add" className={linkClass}>
+              <Link href="/add" className={`${addProfileClass} inline-flex sm:hidden`}>
                 Добави профил
               </Link>
               <MobileReading />
