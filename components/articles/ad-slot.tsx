@@ -10,7 +10,7 @@ const units = {
   "article-sidebar": { id: "2387093711", format: "auto", layout: undefined, responsive: true, minHeight: 250 },
   "news-top": { id: "8912973613", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
   "news-bottom": { id: "7714160750", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
-  "profile-sidebar": { id: "6286810275", format: "auto", layout: undefined, responsive: true, minHeight: 250 },
+  "profile-sidebar": { id: "6286810275", format: "rectangle", layout: undefined, responsive: false, minHeight: 250 },
 } as const
 
 export type AdSlotName = keyof typeof units
@@ -64,7 +64,12 @@ export function AdSlot({ slot }: { slot: AdSlotName }) {
           <ins
             ref={insRef}
             className="adsbygoogle"
-            style={{ display: "block", textAlign: unit.layout ? "center" : undefined }}
+            style={{
+              display: "block",
+              textAlign: unit.layout ? "center" : undefined,
+              width: unit.format === "rectangle" ? "100%" : undefined,
+              height: unit.format === "rectangle" ? 250 : undefined,
+            }}
             data-ad-client={publisher}
             data-ad-slot={unit.id}
             data-ad-format={unit.format}

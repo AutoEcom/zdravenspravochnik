@@ -2,10 +2,10 @@ import Image from "next/image"
 import Link from "next/link"
 import { Star } from "lucide-react"
 
-import { AdSlot } from "@/components/articles/ad-slot"
 import { FacilityCard, type FacilitySummary } from "@/components/facilities/facility-card"
 import { OpeningHours, openingHourRows } from "@/components/profiles/opening-hours"
 import { PlaceCard } from "@/components/profiles/place-card"
+import { ProfileAside } from "@/components/profiles/profile-aside"
 import { ProfileActions } from "@/components/profiles/profile-actions"
 import { hasProfileText, ProfileDescription } from "@/components/profiles/rich-text"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
@@ -70,7 +70,7 @@ export function FacilityProfile({
         ]}
       />
 
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
       <GlassCard variant="strong" className="flex flex-col gap-5 sm:flex-row sm:items-start">
         {facility.photo_url ? (
           <Image
@@ -152,13 +152,7 @@ export function FacilityProfile({
           </ul>
         </GlassCard>
       ) : null}
-      </div>
 
-      <aside className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-        <AdSlot slot="profile-sidebar" />
-      </aside>
-
-      <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
       <ProfileReviews
         facilityId={facility.id}
         slug={facility.slug}
@@ -182,6 +176,10 @@ export function FacilityProfile({
 
       <ProfileFaq items={faqs} />
       </div>
+
+      <aside className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:self-start">
+        <ProfileAside />
+      </aside>
     </main>
   )
 }
