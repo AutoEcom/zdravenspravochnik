@@ -25,6 +25,7 @@ export default async function NewDoctorPage() {
   return (
     <AccountShell role="admin" eyebrow="Лекар" title="Нов лекар">
       <AdminProfileForm
+        key="new-doctor"
         mode="create"
         kind="doctor"
         id=""
@@ -51,7 +52,7 @@ export default async function NewDoctorPage() {
         featured={false}
         premium={false}
         hours={{}}
-        status="draft"
+        status="published"
         facilityType="other"
       />
     </AccountShell>

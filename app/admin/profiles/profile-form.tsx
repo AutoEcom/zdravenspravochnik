@@ -299,7 +299,13 @@ export function AdminProfileForm({
             />
             <p className="text-sm text-muted-foreground">/{slugValue || "adres"}</p>
           </div>
-        ) : null}
+        ) : (
+          <div className="grid gap-2">
+            <Label htmlFor="saved-slug">Адрес</Label>
+            <Input id="saved-slug" value={slug} readOnly onChange={() => undefined} />
+            <p className="text-sm text-muted-foreground">/{slug}</p>
+          </div>
+        )}
 
         <div className="grid gap-2">
           <Label htmlFor="short_description">Кратко описание</Label>

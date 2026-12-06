@@ -25,6 +25,7 @@ export default async function NewFacilityPage() {
   return (
     <AccountShell role="admin" eyebrow="Заведение" title="Ново заведение">
       <AdminProfileForm
+        key="new-facility"
         mode="create"
         kind="facility"
         id=""
@@ -51,7 +52,7 @@ export default async function NewFacilityPage() {
         featured={false}
         premium={false}
         hours={{}}
-        status="draft"
+        status="published"
         facilityType="clinic"
       />
     </AccountShell>

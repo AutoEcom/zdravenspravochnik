@@ -40,6 +40,7 @@ export default async function EditDoctorPage({ params }: { params: Promise<{ id:
   return (
     <AccountShell role="admin" eyebrow="Лекар" title={heading}>
       <AdminProfileForm
+        key={data.id}
         kind="doctor"
         id={data.id}
         slug={data.slug}

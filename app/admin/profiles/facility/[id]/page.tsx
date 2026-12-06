@@ -43,6 +43,7 @@ export default async function EditFacilityPage({ params }: { params: Promise<{ i
   return (
     <AccountShell role="admin" eyebrow="Заведение" title={heading}>
       <AdminProfileForm
+        key={data.id}
         kind="facility"
         id={data.id}
         slug={data.slug}

@@ -169,10 +169,14 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
         specialties,
         source: "site",
       }
-      const { data, error } = await admin.from("doctors").insert(payload).select("id, slug").single()
-      if (error || !data) return { ok: false, message: "Профилът не беше създаден." }
-      revalidateProfile(data.slug)
-      redirect(`/admin/profiles/doctor/${data.id}`)
+      const { data, error } = await admin.from("doctors").insert(payload).select("id, slug, status").single()
+      if (error || !data?.id || !data.slug) return { ok: false, message: insertFailure(error) }
+      const saved = await admin.from("doctors").select("id, slug, status").eq("id", data.id).maybeSingle()
+      if (saved.error || !saved.data) {
+        return { ok: false, message: `Профилът е записан с адрес /${data.slug}, но не се зарежда за редакция.` }
+      }
+      revalidateProfile(saved.data.slug)
+      redirect(`/admin/profiles/doctor/${saved.data.id}`)
     }
 
     const { data: current, error: loadError } = await admin.from("doctors").select("slug").eq("id", id).maybeSingle()
@@ -213,10 +217,14 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
       specialties,
       source: "site",
     }
-    const { data, error } = await admin.from("facilities").insert(payload).select("id, slug").single()
-    if (error || !data) return { ok: false, message: "Профилът не беше създаден." }
-    revalidateProfile(data.slug)
-    redirect(`/admin/profiles/facility/${data.id}`)
+    const { data, error } = await admin.from("facilities").insert(payload).select("id, slug, status").single()
+    if (error || !data?.id || !data.slug) return { ok: false, message: insertFailure(error) }
+    const saved = await admin.from("facilities").select("id, slug, status").eq("id", data.id).maybeSingle()
+    if (saved.error || !saved.data) {
+      return { ok: false, message: `Профилът е записан с адрес /${data.slug}, но не се зарежда за редакция.` }
+    }
+    revalidateProfile(saved.data.slug)
+    redirect(`/admin/profiles/facility/${saved.data.id}`)
   }
 
   const { data: current, error: loadError } = await admin.from("facilities").select("slug").eq("id", id).maybeSingle()
@@ -233,6 +241,11 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   if (error) return { ok: false, message: "Записът не мина." }
   revalidateProfile(current.slug)
   return { ok: true, message: status === "archived" ? "Профилът е архивиран." : "Профилът е запазен." }
+}
+
+function insertFailure(error: { message?: string } | null) {
+  const detail = error?.message?.replace(/\s+/g, " ").trim().slice(0, 180)
+  return detail ? `Профилът не беше създаден. ${detail}` : "Профилът не беше създаден."
 }
 
 async function currentSlugs(

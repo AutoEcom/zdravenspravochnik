@@ -176,13 +176,13 @@ export async function listAdminProfiles(input: {
 function doctorQuery(admin: ReturnType<typeof createAdminClient>, filter: string) {
   let request = admin.from("doctors").select("id, slug, full_name, title, cities, status, source", { count: "exact" })
   if (filter) request = request.or(filter)
-  return request.order("full_name", { ascending: true }).order("id", { ascending: true })
+  return request.order("created_at", { ascending: false }).order("id", { ascending: false })
 }
 
 function facilityQuery(admin: ReturnType<typeof createAdminClient>, filter: string) {
   let request = admin.from("facilities").select("id, slug, name, cities, status, source", { count: "exact" })
   if (filter) request = request.or(filter)
-  return request.order("name", { ascending: true }).order("id", { ascending: true })
+  return request.order("created_at", { ascending: false }).order("id", { ascending: false })
 }
 
 async function countDoctors(
