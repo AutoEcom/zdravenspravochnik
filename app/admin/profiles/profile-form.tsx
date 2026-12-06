@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useActionState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -47,6 +47,23 @@ function sourceLabel(source: string | null) {
   if (source === "legacy_wp") return "Стар сайт"
   if (source === "nhif") return "НЗОК"
   return source || "—"
+}
+
+function restoreDraft(form: HTMLFormElement, data: FormData) {
+  for (const element of form.elements) {
+    if (
+      !(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement)
+    ) {
+      continue
+    }
+    if (!element.name || element.type === "hidden" || element.type === "submit" || element.type === "button") continue
+    if (element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio")) {
+      element.checked = data.getAll(element.name).map(String).includes(element.value || "on")
+      continue
+    }
+    const value = data.get(element.name)
+    if (typeof value === "string") element.value = value
+  }
 }
 
 function isChosen(option: { slug: string; aliases?: string[] }, selected: string[]) {
@@ -154,7 +171,19 @@ export function AdminProfileForm({
   const [nameValue, setNameValue] = useState(name)
   const [slugValue, setSlugValue] = useState(slug)
   const [slugTouched, setSlugTouched] = useState(mode === "edit")
+  const intentRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const draftRef = useRef<FormData | null>(null)
   const creating = mode === "create"
+
+  useEffect(() => {
+    if (!state || state.ok) return
+    const form = formRef.current
+    const draft = draftRef.current
+    if (!form || !draft) return
+    const frame = requestAnimationFrame(() => restoreDraft(form, draft))
+    return () => cancelAnimationFrame(frame)
+  }, [state])
 
   useEffect(() => {
     if (!state) return
@@ -170,9 +199,21 @@ export function AdminProfileForm({
 
   return (
     <>
-    <form action={action} className="grid gap-4">
+    <form
+      ref={formRef}
+      action={action}
+      className="grid gap-4"
+      onSubmit={(event) => {
+        draftRef.current = new FormData(event.currentTarget)
+      }}
+      onReset={(event) => {
+        event.preventDefault()
+      }}
+    >
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="mode" value={creating ? "create" : "edit"} />
+      <input ref={intentRef} type="hidden" name="intent" defaultValue={creating ? "create" : "save"} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/admin/profiles" className="text-sm text-primary underline-offset-4 hover:underline">
           Към профилите
@@ -393,11 +434,28 @@ export function AdminProfileForm({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" name="intent" value={creating ? "create" : "save"} size="lg" className="w-full sm:w-auto" disabled={pending || deletePending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full sm:w-auto"
+          disabled={pending || deletePending}
+          onClick={() => {
+            if (intentRef.current) intentRef.current.value = creating ? "create" : "save"
+          }}
+        >
           {pending ? "Запис..." : creating ? "Създай профил" : "Запази"}
         </Button>
         {!creating && status !== "archived" ? (
-          <Button type="submit" name="intent" value="archive" variant="outline" size="lg" className="w-full sm:w-auto" disabled={pending || deletePending}>
+          <Button
+            type="submit"
+            variant="outline"
+            size="lg"
+            className="w-full sm:w-auto"
+            disabled={pending || deletePending}
+            onClick={() => {
+              if (intentRef.current) intentRef.current.value = "archive"
+            }}
+          >
             Архивирай
           </Button>
         ) : null}

@@ -99,7 +99,7 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   const kind = String(formData.get("kind") ?? "")
   const id = String(formData.get("id") ?? "").trim()
   const intent = String(formData.get("intent") ?? "save")
-  const creating = intent === "create"
+  const creating = String(formData.get("mode") ?? "") === "create" || intent === "create"
   if (kind !== "doctor" && kind !== "facility") return { ok: false, message: "Профилът не е намерен." }
   if (!creating && !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, message: "Профилът не е намерен." }
 
