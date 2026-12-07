@@ -1,3 +1,5 @@
+import { externalAnchorAttributes } from "@/lib/content/external-link"
+
 const allowed = new Set(["p", "br", "strong", "em", "b", "i", "ul", "ol", "li", "h2", "h3", "h4", "img", "a"])
 
 function escapeAttr(value: string) {
@@ -29,7 +31,7 @@ export function sanitizeArticleHtml(input: string) {
     if (name === "a") {
       const href = String(rawAttrs.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] ?? "")
       if (!/^https?:\/\/\S+$/i.test(href)) return ""
-      return `<a href="${escapeAttr(href)}" rel="noopener noreferrer">`
+      return `<a href="${escapeAttr(href)}"${externalAnchorAttributes(href)}>`
     }
     return `<${name}>`
   })

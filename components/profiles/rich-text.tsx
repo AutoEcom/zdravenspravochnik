@@ -1,3 +1,5 @@
+import { externalAnchorAttributes } from "@/lib/content/external-link"
+
 const allowed = new Set(["p", "ul", "ol", "li", "h2", "h3", "h4", "br", "strong", "em", "img", "a"])
 
 function escapeAttr(value: string) {
@@ -32,7 +34,7 @@ function sanitizeProfileHtml(value: string) {
       if (tag.startsWith("</")) return "</a>"
       const href = safeLink(tag.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] ?? "")
       if (!href) return ""
-      return `<a href="${escapeAttr(href)}" rel="noopener noreferrer">`
+      return `<a href="${escapeAttr(href)}"${externalAnchorAttributes(href)}>`
     }
     return tag.startsWith("</") ? `</${name}>` : `<${name}>`
   })
