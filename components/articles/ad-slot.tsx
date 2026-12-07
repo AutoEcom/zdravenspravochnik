@@ -7,6 +7,7 @@ const publisher = "ca-pub-3680372047577482"
 
 const units = {
   "article-in-content": { id: "9854520197", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
+  "article-in-content-2": { id: "1063215829", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
   "article-sidebar": { id: "2387093711", format: "auto", layout: undefined, responsive: true, minHeight: 250 },
   "news-top": { id: "8912973613", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
   "news-bottom": { id: "7714160750", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },

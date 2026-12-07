@@ -1,16 +1,12 @@
 import { Fragment, type ReactNode } from "react"
 
 import { AdSlot } from "@/components/articles/ad-slot"
+import { articleInContentSlots } from "@/lib/content/article-in-content-ads"
 import { looksLikeHtml, sanitizeArticleHtml } from "@/lib/content/article-html"
+import { isExternalHttpUrl } from "@/lib/content/external-link"
 
 const proseClass =
   "flex max-w-[72ch] flex-col gap-5 text-[1.0625rem] leading-8 text-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_h3]:mt-6 [&_h3]:text-xl [&_h4]:mt-5 [&_h4]:text-lg [&_img]:my-2 [&_img]:max-h-96 [&_img]:w-full [&_img]:rounded-2xl [&_img]:object-cover [&_li]:leading-8 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_p]:leading-8 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5"
-
-function adAfter(count: number, length: number) {
-  if (count < 4) return -1
-  if (count >= 6 || length > 1800) return 2
-  return -1
-}
 
 function htmlBlocks(html: string) {
   const chunks = html
@@ -30,12 +26,14 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     const start = match.index ?? 0
     if (start > last) nodes.push(text.slice(last, start))
     if (match[1] && match[2]) {
+      const external = isExternalHttpUrl(match[2])
       nodes.push(
         <a
           key={`${keyPrefix}-link-${index}`}
           href={match[2]}
           className="text-primary underline underline-offset-4"
-          rel="noopener noreferrer"
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
         >
           {match[1]}
         </a>
@@ -105,13 +103,14 @@ export function ArticleBody({ content, ads = true }: { content: string; ads?: bo
   if (looksLikeHtml(content)) {
     const html = sanitizeArticleHtml(content)
     const blocks = htmlBlocks(html)
-    const slot = ads ? adAfter(blocks.length, content.length) : -1
+    const slots = ads ? articleInContentSlots(blocks, content) : { first: -1, second: -1 }
     return (
       <div className={proseClass}>
         {blocks.map((block, index) => (
           <Fragment key={index}>
             <div dangerouslySetInnerHTML={{ __html: block }} />
-            {index === slot ? <AdSlot slot="article-in-content" /> : null}
+            {index === slots.first ? <AdSlot slot="article-in-content" /> : null}
+            {index === slots.second ? <AdSlot slot="article-in-content-2" /> : null}
           </Fragment>
         ))}
       </div>
@@ -123,14 +122,15 @@ export function ArticleBody({ content, ads = true }: { content: string; ads?: bo
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
-  const slot = ads ? adAfter(blocks.length, content.length) : -1
+  const slots = ads ? articleInContentSlots(blocks, content) : { first: -1, second: -1 }
 
   return (
     <div className={proseClass}>
       {blocks.map((block, blockIndex) => (
         <Fragment key={blockIndex}>
           <Block block={block} blockIndex={blockIndex} />
-          {blockIndex === slot ? <AdSlot slot="article-in-content" /> : null}
+          {blockIndex === slots.first ? <AdSlot slot="article-in-content" /> : null}
+          {blockIndex === slots.second ? <AdSlot slot="article-in-content-2" /> : null}
         </Fragment>
       ))}
     </div>
