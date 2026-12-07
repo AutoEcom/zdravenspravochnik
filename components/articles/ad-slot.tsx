@@ -11,6 +11,7 @@ const units = {
   "news-top": { id: "8912973613", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
   "news-bottom": { id: "7714160750", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
   "profile-sidebar": { id: "6286810275", format: "rectangle", layout: undefined, responsive: false, minHeight: 250 },
+  "profile-in-content": { id: "3046768377", format: "fluid", layout: "in-article", responsive: false, minHeight: 120 },
 } as const
 
 export type AdSlotName = keyof typeof units

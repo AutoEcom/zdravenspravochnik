@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Star } from "lucide-react"
 
+import { AdSlot } from "@/components/articles/ad-slot"
 import { FacilityCard, type FacilitySummary } from "@/components/facilities/facility-card"
 import { OpeningHours, openingHourRows } from "@/components/profiles/opening-hours"
 import { PlaceCard } from "@/components/profiles/place-card"
@@ -127,6 +128,8 @@ export function FacilityProfile({
           <ProfileDescription html={facility.description ?? ""} />
         </GlassCard>
       ) : null}
+
+      <AdSlot slot="profile-in-content" />
 
       {hasHours || address ? (
         <div className={hasHours && address ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
