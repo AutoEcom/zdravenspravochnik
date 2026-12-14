@@ -45,8 +45,18 @@ const nextConfig: NextConfig = {
       { source, destination: "/lipsa-na-vitamini", statusCode: 301 as const },
       { source: `${source}/`, destination: "/lipsa-na-vitamini", statusCode: 301 as const },
     ])
+    const reniOfficial = "/d-r-reni-kirilova-aippdp-eood-sofia"
+    const reniRedirects = [
+      "/d-r-reni-kirilova-asdpip-asdpip-eood-sofia",
+      "/reni-kirilova-oralna-hirurgiya-sofia",
+      "/reni-kirilova-obshtopraktikuvasht-lekar-po-dentalna-meditsina-sofia",
+    ].flatMap((source) => [
+      { source, destination: reniOfficial, statusCode: 301 as const },
+      { source: `${source}/`, destination: reniOfficial, statusCode: 301 as const },
+    ])
 
     return [
+      ...reniRedirects,
       ...vitaminRedirects,
       { source: "/sitemap_index.xml", destination: "https://zdravenspravochnik.com/sitemap.xml", statusCode: 301 },
       { source: "/sitemap_index.xml/", destination: "https://zdravenspravochnik.com/sitemap.xml", statusCode: 301 },
