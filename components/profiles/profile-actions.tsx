@@ -1,4 +1,5 @@
 import { Globe, Mail, Phone } from "lucide-react"
+import { cn } from "cn"
 
 import { ClaimProfileButton } from "@/components/profiles/claim-profile-button"
 import { ShareButton } from "@/components/profiles/share-button"
@@ -27,7 +28,7 @@ export function ProfileActions({
       className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 glass px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:rounded-2xl md:border md:p-4"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-2">
-      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
         {phone ? (
           <a
             href={`tel:${phone}`}
@@ -40,7 +41,7 @@ export function ProfileActions({
         {email ? (
           <a
             href={`mailto:${email}`}
-            className={buttonVariants({ variant: "primary", size: "lg", className: "w-full" })}
+            className={cn(buttonVariants({ variant: "primary", size: "lg" }), "hidden w-full md:inline-flex")}
           >
             <Mail />
             Имейл
@@ -50,14 +51,14 @@ export function ProfileActions({
           <a
             href={website}
             target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "outline", className: "w-full" })}
+            rel="nofollow noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline" }), "hidden w-full md:inline-flex")}
           >
             <Globe />
             Уебсайт
           </a>
         ) : null}
-        <ShareButton title={shareTitle} url={shareUrl} />
+        <ShareButton title={shareTitle} url={shareUrl} className="hidden md:inline-flex" />
       </div>
       <ClaimProfileButton href={claimHref} claimed={claimed} />
       </div>

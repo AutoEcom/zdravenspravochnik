@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
+import { ShieldCheck } from "lucide-react"
 
 import { LoginForm } from "@/app/(auth)/login/login-form"
 import { buttonVariants } from "@/components/ui/button"
@@ -34,7 +35,8 @@ export function ClaimProfileButton({ href, claimed }: { href: string; claimed: b
 
   if (claimed) {
     return (
-      <p className="flex h-11 items-center justify-center rounded-xl border border-white/60 bg-white/40 px-4 text-center text-sm text-muted-foreground">
+      <p className="flex h-11 items-center justify-center gap-2 rounded-xl border border-success/30 bg-success/10 px-4 text-center text-sm font-medium text-success shadow-sm backdrop-blur-md">
+        <ShieldCheck className="size-4 text-success" aria-hidden />
         Верифициран профил
       </p>
     )

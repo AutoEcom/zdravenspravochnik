@@ -162,7 +162,7 @@ export function DoctorProfile({
           {email ? <p><a className="text-primary hover:underline" href={`mailto:${email}`}>{email}</a></p> : null}
           {website ? (
             <p>
-              <a className="text-primary hover:underline" href={website} target="_blank" rel="noopener noreferrer">
+              <a className="text-primary hover:underline" href={website} target="_blank" rel="nofollow noopener noreferrer">
                 {website.replace(/^https?:\/\//, "")}
               </a>
             </p>

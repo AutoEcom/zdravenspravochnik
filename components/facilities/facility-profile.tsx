@@ -156,6 +156,21 @@ export function FacilityProfile({
         </GlassCard>
       ) : null}
 
+      {phone || email || website ? (
+        <GlassCard className="grid gap-2 text-sm">
+          <h2>Контакт</h2>
+          {phone ? <p><a className="text-primary hover:underline" href={`tel:${phone}`}>{phone}</a></p> : null}
+          {email ? <p><a className="text-primary hover:underline" href={`mailto:${email}`}>{email}</a></p> : null}
+          {website ? (
+            <p>
+              <a className="text-primary hover:underline" href={website} target="_blank" rel="nofollow noopener noreferrer">
+                {website.replace(/^https?:\/\//, "")}
+              </a>
+            </p>
+          ) : null}
+        </GlassCard>
+      ) : null}
+
       <ProfileReviews
         facilityId={facility.id}
         slug={facility.slug}
