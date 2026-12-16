@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 import { CityPills } from "@/components/category/city-pills"
 import { DoctorCard } from "@/components/doctors/doctor-card"
 import { createPageMetadata } from "@/components/seo/page-meta"
 import { ListingPagination } from "@/components/search/listing-pagination"
-import { getSearchOptions, optionAliases } from "@/lib/content/catalog"
+import { findCatalogOption, getSearchOptions, optionAliases } from "@/lib/content/catalog"
 import { formatCount, parsePage, withPage } from "@/lib/content/listing"
 import { catalogName } from "@/lib/content/placeholders"
 import { presentDoctor } from "@/lib/content/present"
@@ -25,6 +26,7 @@ export async function generateMetadata({
   const { specialty, city } = await params
   const page = parsePage((await searchParams).page)
   const { specialties, cities } = await getSearchOptions()
+  if (!findCatalogOption(specialties, specialty) || !findCatalogOption(cities, city)) notFound()
   const specialtyName = catalogName(specialties, specialty)
   const cityName = catalogName(cities, city)
   const path = `/category/specialisti/${specialty}/${city}`
@@ -41,6 +43,7 @@ export default async function SpecialtyCityListingPage({ params, searchParams }:
   const { specialty, city } = await params
   const page = parsePage((await searchParams).page)
   const { specialties, cities } = await getSearchOptions()
+  if (!findCatalogOption(specialties, specialty) || !findCatalogOption(cities, city)) notFound()
   const specialtyName = catalogName(specialties, specialty)
   const cityName = catalogName(cities, city)
   const specialtyKeys = optionAliases(specialties, specialty)

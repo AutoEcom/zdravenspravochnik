@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 import { CityPills } from "@/components/category/city-pills"
 import { DoctorCard } from "@/components/doctors/doctor-card"
 import { createPageMetadata } from "@/components/seo/page-meta"
 import { ListingPagination } from "@/components/search/listing-pagination"
 import { GlassCard } from "@/components/ui/glass-card"
-import { getSearchOptions, optionAliases } from "@/lib/content/catalog"
+import { findCatalogOption, getSearchOptions, optionAliases } from "@/lib/content/catalog"
 import { formatCount, parsePage, withPage } from "@/lib/content/listing"
 import { catalogName } from "@/lib/content/placeholders"
 import { presentDoctor } from "@/lib/content/present"
@@ -23,6 +24,7 @@ export async function generateMetadata({ params, searchParams }: SpecialtyPagePr
   const { specialty } = await params
   const page = parsePage((await searchParams).page)
   const { specialties } = await getSearchOptions()
+  if (!findCatalogOption(specialties, specialty)) notFound()
   const name = catalogName(specialties, specialty)
   const path = `/category/specialisti/${specialty}`
 
@@ -38,6 +40,7 @@ export default async function SpecialtyListingPage({ params, searchParams }: Spe
   const { specialty } = await params
   const page = parsePage((await searchParams).page)
   const { specialties, cities } = await getSearchOptions()
+  if (!findCatalogOption(specialties, specialty)) notFound()
   const name = catalogName(specialties, specialty)
   const aliases = optionAliases(specialties, specialty)
   const [result, doctorCities] = await Promise.all([

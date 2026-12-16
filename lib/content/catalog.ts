@@ -73,15 +73,21 @@ export function uniqueCatalogOptions(
     .sort((left, right) => left.name.localeCompare(right.name, "bg"))
 }
 
-export function optionAliases(options: readonly CatalogOption[], value: string) {
+export function findCatalogOption(options: readonly CatalogOption[], value: string) {
   const key = value.trim().toLocaleLowerCase("bg")
-  if (!key) return []
-  const option = options.find(
-    (item) =>
-      item.slug.toLocaleLowerCase("bg") === key ||
-      item.name.toLocaleLowerCase("bg") === key ||
-      item.aliases.some((alias) => alias.toLocaleLowerCase("bg") === key)
+  if (!key) return null
+  return (
+    options.find(
+      (item) =>
+        item.slug.toLocaleLowerCase("bg") === key ||
+        item.name.toLocaleLowerCase("bg") === key ||
+        item.aliases.some((alias) => alias.toLocaleLowerCase("bg") === key)
+    ) ?? null
   )
+}
+
+export function optionAliases(options: readonly CatalogOption[], value: string) {
+  const option = findCatalogOption(options, value)
   const seeds = option ? [option.slug, ...option.aliases] : [value.trim()]
   const aliases = new Set<string>()
   for (const seed of seeds) {
