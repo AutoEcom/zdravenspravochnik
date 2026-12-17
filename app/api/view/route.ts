@@ -41,6 +41,14 @@ export async function POST(request: Request) {
   const updated = await admin.from(table).update({ view_count: existing.data.view_count + 1 }).eq("id", id)
   if (updated.error) return NextResponse.json({ counted: false })
 
+  if (type === "doctor" || type === "facility") {
+    try {
+      await admin.rpc("bump_profile_view_day", { p_type: type, p_id: id })
+    } catch {
+      // The total counter above already succeeded. Daily stats wait for migration 015.
+    }
+  }
+
   seen.add(id)
   const value = [...seen].slice(-30).join(".")
   const response = NextResponse.json({ counted: true })

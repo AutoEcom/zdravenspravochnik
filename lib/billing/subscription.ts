@@ -112,7 +112,7 @@ export async function startPremiumCheckout(kind: BillingKind, profile: OwnedProf
   const stripe = getStripe()
   const customer = await ensureCustomer(kind, profile, email)
   const price = await premiumPriceId()
-  const returnPath = `/dashboard/${kind}/${profile.id}`
+  const returnPath = `/dashboard/${kind}/${profile.id}/premium`
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer,
@@ -133,7 +133,7 @@ export async function startBillingPortal(profile: OwnedProfile, kind: BillingKin
   const stripe = getStripe()
   const session = await stripe.billingPortal.sessions.create({
     customer: profile.stripe_customer_id,
-    return_url: `${appOrigin()}/dashboard/${kind}/${profile.id}`,
+    return_url: `${appOrigin()}/dashboard/${kind}/${profile.id}/premium`,
   })
   return session.url
 }

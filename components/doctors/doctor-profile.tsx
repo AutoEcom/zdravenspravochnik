@@ -9,7 +9,9 @@ import { PlaceCard } from "@/components/profiles/place-card"
 import { ProfileAside } from "@/components/profiles/profile-aside"
 import { ProfileActions } from "@/components/profiles/profile-actions"
 import { hasProfileText, ProfileDescription } from "@/components/profiles/rich-text"
-import { PremiumBadge } from "@/components/profiles/premium-badge"
+import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
+import { ProfileGallery } from "@/components/profiles/profile-gallery"
+import { ProfileServices } from "@/components/profiles/profile-services"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { ProfileFaq } from "@/components/profiles/profile-faq"
 import { ProfileReviews } from "@/components/profiles/profile-reviews"
@@ -75,7 +77,7 @@ export function DoctorProfile({
       <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
       <GlassCard
         variant="strong"
-        className={`flex flex-col gap-5 sm:flex-row sm:items-start ${doctor.is_premium ? "ring-1 ring-warning/50" : ""}`}
+        className={`flex flex-col gap-5 sm:flex-row sm:items-start ${doctor.is_premium ? premiumSurfaceClass : ""}`}
       >
         {doctor.photo_url ? (
           <Image
@@ -131,6 +133,9 @@ export function DoctorProfile({
           <ProfileDescription html={doctor.bio ?? ""} />
         </GlassCard>
       ) : null}
+
+      <ProfileServices services={doctor.services} />
+      <ProfileGallery title="Галерия" urls={doctor.gallery} />
 
       <AdSlot slot="profile-in-content" />
 

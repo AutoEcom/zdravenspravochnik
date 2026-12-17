@@ -1,13 +1,16 @@
 import { notFound, redirect } from "next/navigation"
 
+import Link from "next/link"
+
 import { ProfileEditor } from "@/app/dashboard/profile-editor"
 import { AccountShell } from "@/components/account/account-shell"
-import { PremiumPanel } from "@/components/dashboard/premium-panel"
+import { PremiumPaywall } from "@/components/dashboard/premium-paywall"
+import { buttonVariants } from "@/components/ui/button"
 import { isUserRole } from "@/lib/auth/roles"
 import { getSessionProfile } from "@/lib/auth/session"
-import { isPremiumStatus, managesInPortal, subscriptionStatusLabel } from "@/lib/billing/status"
+import { premiumDashboardOpen } from "@/lib/billing/status"
 import { friendlyDbError } from "@/lib/claims/errors"
-import { displayName, formatBgDate } from "@/lib/content/present"
+import { displayName } from "@/lib/content/present"
 import { createClient } from "@/lib/supabase/server"
 import { GlassCard } from "@/components/ui/glass-card"
 
@@ -16,16 +19,26 @@ export const metadata = {
   robots: { index: false, follow: false },
 }
 
+function EditorGate({ kind, id, open }: { kind: "doctor" | "facility"; id: string; open: boolean }) {
+  if (open) {
+    return (
+      <GlassCard variant="panel" className="grid gap-3">
+        <p className="text-sm text-muted-foreground">Снимките, галерията и статистиката са в Premium таблото.</p>
+        <Link href={`/dashboard/${kind}/${id}/premium`} className={buttonVariants({ className: "w-full sm:w-auto" })}>
+          Отвори Premium таблото
+        </Link>
+      </GlassCard>
+    )
+  }
+  return <PremiumPaywall href={`/premium?kind=${kind}&id=${id}`} />
+}
+
 export default async function EditClaimedProfilePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ kind: string; id: string }>
-  searchParams: Promise<{ premium?: string }>
 }) {
   const { kind, id } = await params
-  const premiumQuery = (await searchParams).premium
-  const notice = premiumQuery === "success" || premiumQuery === "cancel" ? premiumQuery : null
   if (kind !== "doctor" && kind !== "facility") notFound()
 
   const { user, profile } = await getSessionProfile()
@@ -47,16 +60,7 @@ export default async function EditClaimedProfilePage({
     return (
       <AccountShell role={role} eyebrow="Табло" title="Редакция на лекар">
         <div className="grid gap-4">
-        <PremiumPanel
-          kind="doctor"
-          id={data.id}
-          active={isPremiumStatus(data.subscription_status)}
-          statusLabel={data.subscription_status ? subscriptionStatusLabel(data.subscription_status) : data.is_premium ? "Premium е включен" : subscriptionStatusLabel(null)}
-          periodLabel={data.subscription_status && data.current_period_end ? formatBgDate(data.current_period_end) : null}
-          hasCustomer={Boolean(data.stripe_customer_id)}
-          portalOnly={managesInPortal(data.subscription_status)}
-          notice={notice}
-        />
+        <EditorGate kind="doctor" id={data.id} open={premiumDashboardOpen(data.is_premium, data.subscription_status)} />
         <ProfileEditor
           kind="doctor"
           id={data.id}
@@ -90,16 +94,7 @@ export default async function EditClaimedProfilePage({
   return (
     <AccountShell role={role} eyebrow="Табло" title="Редакция на заведение">
       <div className="grid gap-4">
-      <PremiumPanel
-        kind="facility"
-        id={data.id}
-        active={isPremiumStatus(data.subscription_status)}
-        statusLabel={data.subscription_status ? subscriptionStatusLabel(data.subscription_status) : data.is_premium ? "Premium е включен" : subscriptionStatusLabel(null)}
-        periodLabel={data.subscription_status && data.current_period_end ? formatBgDate(data.current_period_end) : null}
-        hasCustomer={Boolean(data.stripe_customer_id)}
-        portalOnly={managesInPortal(data.subscription_status)}
-        notice={notice}
-      />
+      <EditorGate kind="facility" id={data.id} open={premiumDashboardOpen(data.is_premium, data.subscription_status)} />
       <ProfileEditor
         kind="facility"
         id={data.id}

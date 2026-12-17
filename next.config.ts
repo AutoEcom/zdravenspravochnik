@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "ztrryqhjkyqcyuisqnwq.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
+        protocol: "https",
         hostname: "zdravenspravochnik.com",
         pathname: "/wp-content/**",
       },

@@ -91,7 +91,7 @@ export default async function DashboardPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex">
                   <Link
-                    href={`/dashboard/${item.kind}/${item.id}`}
+                    href={item.isPremium ? `/dashboard/${item.kind}/${item.id}/premium` : `/dashboard/${item.kind}/${item.id}`}
                     className={buttonVariants({ className: "w-full sm:w-auto" })}
                   >
                     Редакция

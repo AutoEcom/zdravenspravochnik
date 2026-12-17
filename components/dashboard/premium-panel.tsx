@@ -16,6 +16,7 @@ export function PremiumPanel({
   hasCustomer,
   portalOnly,
   notice,
+  message,
 }: {
   kind: "doctor" | "facility"
   id: string
@@ -25,6 +26,7 @@ export function PremiumPanel({
   hasCustomer: boolean
   portalOnly: boolean
   notice: "success" | "cancel" | null
+  message?: string
 }) {
   const [pending, setPending] = useState<"checkout" | "portal" | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -62,8 +64,9 @@ export function PremiumPanel({
         <p className="text-xs font-medium tracking-wide text-primary uppercase">Premium</p>
         <h2 className="text-lg font-semibold">{statusLabel}</h2>
         <p className="text-sm text-muted-foreground">
-          {periodLabel ? `Валиден до ${periodLabel}. ` : null}
-          {premiumPriceEuro} € годишно. На публичния профил се показва знак Premium, а профилът стои по-напред в списъците.
+          {message
+            ? message
+            : `${periodLabel ? `Валиден до ${periodLabel}. ` : ""}${premiumPriceEuro} € годишно. На публичния профил се показва знак Premium, а профилът стои по-напред в списъците.`}
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">

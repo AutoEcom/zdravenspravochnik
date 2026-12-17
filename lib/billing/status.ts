@@ -42,3 +42,24 @@ export function subscriptionStatusLabel(status: string | null | undefined) {
 export function managesInPortal(status: string | null | undefined) {
   return status === "active" || status === "trialing" || status === "past_due" || status === "paused" || status === "unpaid"
 }
+
+export function premiumDashboardOpen(isPremium: boolean, status: string | null | undefined) {
+  return isPremium || managesInPortal(status)
+}
+
+export function subscriptionNotice(status: string | null | undefined, periodLabel: string | null, isPremium: boolean) {
+  if (status === "active" || status === "trialing") {
+    return periodLabel
+      ? `Планът е активен. Следващото плащане или краят на периода е ${periodLabel}.`
+      : "Планът е активен."
+  }
+  if (status === "past_due") {
+    return "Плащането не мина. Обновете картата от портала, за да запазите Premium."
+  }
+  if (status === "unpaid") return "Плащането е неуспешно. Отворете портала, за да опитате отново."
+  if (status === "paused") return "Абонаментът е на пауза. Управлението е в портала."
+  if (status === "canceled") return "Абонаментът е прекратен."
+  if (status === "incomplete" || status === "incomplete_expired") return "Плащането не е завършено."
+  if (isPremium) return "Premium е включен за този профил."
+  return "Няма активен абонамент."
+}

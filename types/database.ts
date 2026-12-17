@@ -104,6 +104,8 @@ export type Doctor = {
   stripe_subscription_id: string | null
   subscription_status: SubscriptionStatus | null
   current_period_end: string | null
+  gallery: string[]
+  services: string[]
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -140,6 +142,8 @@ export type Facility = {
   stripe_subscription_id: string | null
   subscription_status: SubscriptionStatus | null
   current_period_end: string | null
+  gallery: string[]
+  services: string[]
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -324,6 +328,8 @@ export type DoctorInsert = {
   stripe_subscription_id?: string | null
   subscription_status?: SubscriptionStatus | null
   current_period_end?: string | null
+  gallery?: string[]
+  services?: string[]
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean
@@ -360,6 +366,8 @@ export type FacilityInsert = {
   stripe_subscription_id?: string | null
   subscription_status?: SubscriptionStatus | null
   current_period_end?: string | null
+  gallery?: string[]
+  services?: string[]
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean
@@ -468,6 +476,13 @@ export type ReviewInsert = {
   status?: ReviewStatus
   created_at?: string
   updated_at?: string
+}
+
+export type ProfileViewDay = {
+  profile_type: "doctor" | "facility"
+  profile_id: string
+  day: string
+  views: number
 }
 
 export type CityUpdate = Partial<CityInsert>
@@ -640,6 +655,12 @@ export type Database = {
           },
         ]
       >
+      profile_view_days: Table<
+        ProfileViewDay,
+        ProfileViewDay,
+        Partial<ProfileViewDay>,
+        []
+      >
       reviews: Table<
         Review,
         ReviewInsert,
@@ -673,7 +694,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bump_profile_view_day: {
+        Args: { p_type: string; p_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { ViewTotal } from "@/components/profiles/view-count"
-import { PremiumBadge } from "@/components/profiles/premium-badge"
+import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -33,7 +33,7 @@ export function FacilityCard({ facility }: { facility: FacilitySummary }) {
     facility.acceptsChildren ||
     facility.onlineConsultation
   const body = (
-    <GlassCard variant="panel" className="flex h-full flex-col gap-3 transition-shadow duration-200 group-hover:shadow-md">
+    <GlassCard variant="panel" className={`flex h-full flex-col gap-3 transition-shadow duration-200 group-hover:shadow-md ${facility.isPremium ? premiumSurfaceClass : ""}`}>
       {hasBadges ? (
         <div className="flex flex-wrap gap-2">
           {facility.isClaimed ? <VerifiedBadge /> : null}
