@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { ViewTotal } from "@/components/profiles/view-count"
+import { PremiumBadge } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -36,7 +37,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
       {hasBadges ? (
         <div className="flex flex-wrap gap-2">
           {doctor.isClaimed ? <VerifiedBadge /> : null}
-          {doctor.isPremium ? <Badge variant="accent">Премиум</Badge> : null}
+          {doctor.isPremium ? <PremiumBadge /> : null}
           {doctor.acceptsNhif ? <Badge>НЗОК</Badge> : null}
           {doctor.acceptsChildren ? <Badge variant="success">Деца</Badge> : null}
           {doctor.onlineConsultation ? <Badge variant="outline">Онлайн</Badge> : null}

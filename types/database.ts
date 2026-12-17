@@ -8,6 +8,18 @@ export type Json =
 
 export type PublishStatus = "draft" | "published" | "archived"
 
+export type SubscriptionPlan = "free" | "premium"
+
+export type SubscriptionStatus =
+  | "incomplete"
+  | "incomplete_expired"
+  | "trialing"
+  | "active"
+  | "past_due"
+  | "canceled"
+  | "unpaid"
+  | "paused"
+
 export type ReviewStatus = "pending" | "published" | "rejected"
 
 export type UserRole = "patient" | "doctor" | "facility_admin" | "admin"
@@ -87,6 +99,11 @@ export type Doctor = {
   status: PublishStatus
   is_featured: boolean
   is_premium: boolean
+  plan: SubscriptionPlan
+  stripe_customer_id: string | null
+  stripe_subscription_id: string | null
+  subscription_status: SubscriptionStatus | null
+  current_period_end: string | null
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -118,6 +135,11 @@ export type Facility = {
   status: PublishStatus
   is_featured: boolean
   is_premium: boolean
+  plan: SubscriptionPlan
+  stripe_customer_id: string | null
+  stripe_subscription_id: string | null
+  subscription_status: SubscriptionStatus | null
+  current_period_end: string | null
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -297,6 +319,11 @@ export type DoctorInsert = {
   status?: PublishStatus
   is_featured?: boolean
   is_premium?: boolean
+  plan?: SubscriptionPlan
+  stripe_customer_id?: string | null
+  stripe_subscription_id?: string | null
+  subscription_status?: SubscriptionStatus | null
+  current_period_end?: string | null
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean
@@ -328,6 +355,11 @@ export type FacilityInsert = {
   status?: PublishStatus
   is_featured?: boolean
   is_premium?: boolean
+  plan?: SubscriptionPlan
+  stripe_customer_id?: string | null
+  stripe_subscription_id?: string | null
+  subscription_status?: SubscriptionStatus | null
+  current_period_end?: string | null
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean

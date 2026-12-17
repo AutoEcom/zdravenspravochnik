@@ -118,6 +118,7 @@ export function presentFacility(
     acceptsChildren: facility.accepts_children,
     onlineConsultation: facility.online_consultation,
     isClaimed: facility.is_claimed,
+    isPremium: facility.is_premium,
   }
 }
 

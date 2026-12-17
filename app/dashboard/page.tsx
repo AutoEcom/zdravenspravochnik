@@ -2,6 +2,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 
 import { AccountShell } from "@/components/account/account-shell"
+import { PremiumBadge } from "@/components/profiles/premium-badge"
 import { buttonVariants } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 import { createPageMetadata } from "@/components/seo/page-meta"
@@ -41,8 +42,8 @@ export default async function DashboardPage() {
   }
   const supabase = await createClient()
   const [doctors, facilities] = await Promise.all([
-    supabase.from("doctors").select("id, slug, full_name, title").eq("claimed_by", user.id).order("full_name"),
-    supabase.from("facilities").select("id, slug, name").eq("claimed_by", user.id).order("name"),
+    supabase.from("doctors").select("id, slug, full_name, title, is_premium").eq("claimed_by", user.id).order("full_name"),
+    supabase.from("facilities").select("id, slug, name, is_premium").eq("claimed_by", user.id).order("name"),
   ])
 
   const error = doctors.error ?? facilities.error
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
       slug: row.slug,
       name: displayName(row.title, row.full_name),
       label: "Лекар",
+      isPremium: row.is_premium,
     })),
     ...(facilities.data ?? []).map((row) => ({
       id: row.id,
@@ -60,6 +62,7 @@ export default async function DashboardPage() {
       slug: row.slug,
       name: row.name,
       label: "Заведение",
+      isPremium: row.is_premium,
     })),
   ]
 
@@ -80,7 +83,10 @@ export default async function DashboardPage() {
             <li key={`${item.kind}-${item.id}`}>
               <GlassCard variant="panel" className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div>
-                  <p className="text-xs font-medium tracking-wide text-primary uppercase">{item.label}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-medium tracking-wide text-primary uppercase">{item.label}</p>
+                    {item.isPremium ? <PremiumBadge /> : null}
+                  </div>
                   <h2 className="mt-1 text-lg font-semibold">{item.name}</h2>
                 </div>
                 <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex">

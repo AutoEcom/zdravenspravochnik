@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { ViewTotal } from "@/components/profiles/view-count"
+import { PremiumBadge } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -21,16 +22,22 @@ export type FacilitySummary = {
   acceptsChildren?: boolean
   onlineConsultation?: boolean
   isClaimed?: boolean
+  isPremium?: boolean
 }
 
 export function FacilityCard({ facility }: { facility: FacilitySummary }) {
   const hasBadges =
-    facility.isClaimed || facility.acceptsNhif || facility.acceptsChildren || facility.onlineConsultation
+    facility.isClaimed ||
+    facility.isPremium ||
+    facility.acceptsNhif ||
+    facility.acceptsChildren ||
+    facility.onlineConsultation
   const body = (
     <GlassCard variant="panel" className="flex h-full flex-col gap-3 transition-shadow duration-200 group-hover:shadow-md">
       {hasBadges ? (
         <div className="flex flex-wrap gap-2">
           {facility.isClaimed ? <VerifiedBadge /> : null}
+          {facility.isPremium ? <PremiumBadge /> : null}
           {facility.acceptsNhif ? <Badge>НЗОК</Badge> : null}
           {facility.acceptsChildren ? <Badge variant="success">Деца</Badge> : null}
           {facility.onlineConsultation ? <Badge variant="outline">Онлайн</Badge> : null}

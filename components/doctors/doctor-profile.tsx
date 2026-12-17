@@ -9,6 +9,7 @@ import { PlaceCard } from "@/components/profiles/place-card"
 import { ProfileAside } from "@/components/profiles/profile-aside"
 import { ProfileActions } from "@/components/profiles/profile-actions"
 import { hasProfileText, ProfileDescription } from "@/components/profiles/rich-text"
+import { PremiumBadge } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { ProfileFaq } from "@/components/profiles/profile-faq"
 import { ProfileReviews } from "@/components/profiles/profile-reviews"
@@ -72,7 +73,10 @@ export function DoctorProfile({
       />
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
-      <GlassCard variant="strong" className="flex flex-col gap-5 sm:flex-row sm:items-start">
+      <GlassCard
+        variant="strong"
+        className={`flex flex-col gap-5 sm:flex-row sm:items-start ${doctor.is_premium ? "ring-1 ring-warning/50" : ""}`}
+      >
         {doctor.photo_url ? (
           <Image
             src={doctor.photo_url}
@@ -90,7 +94,7 @@ export function DoctorProfile({
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             {doctor.is_claimed ? <VerifiedBadge /> : null}
-            {doctor.is_premium ? <Badge variant="accent">Премиум</Badge> : null}
+            {doctor.is_premium ? <PremiumBadge /> : null}
             {doctor.accepts_nhif ? <Badge>НЗОК</Badge> : null}
             {doctor.accepts_children ? <Badge variant="success">Деца</Badge> : null}
             {doctor.online_consultation ? <Badge variant="outline">Онлайн</Badge> : null}

@@ -2,10 +2,12 @@ import { notFound, redirect } from "next/navigation"
 
 import { ProfileEditor } from "@/app/dashboard/profile-editor"
 import { AccountShell } from "@/components/account/account-shell"
+import { PremiumPanel } from "@/components/dashboard/premium-panel"
 import { isUserRole } from "@/lib/auth/roles"
 import { getSessionProfile } from "@/lib/auth/session"
+import { isPremiumStatus, managesInPortal, subscriptionStatusLabel } from "@/lib/billing/status"
 import { friendlyDbError } from "@/lib/claims/errors"
-import { displayName } from "@/lib/content/present"
+import { displayName, formatBgDate } from "@/lib/content/present"
 import { createClient } from "@/lib/supabase/server"
 import { GlassCard } from "@/components/ui/glass-card"
 
@@ -16,10 +18,14 @@ export const metadata = {
 
 export default async function EditClaimedProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ kind: string; id: string }>
+  searchParams: Promise<{ premium?: string }>
 }) {
   const { kind, id } = await params
+  const premiumQuery = (await searchParams).premium
+  const notice = premiumQuery === "success" || premiumQuery === "cancel" ? premiumQuery : null
   if (kind !== "doctor" && kind !== "facility") notFound()
 
   const { user, profile } = await getSessionProfile()
@@ -40,6 +46,17 @@ export default async function EditClaimedProfilePage({
     if (!data) notFound()
     return (
       <AccountShell role={role} eyebrow="Табло" title="Редакция на лекар">
+        <div className="grid gap-4">
+        <PremiumPanel
+          kind="doctor"
+          id={data.id}
+          active={isPremiumStatus(data.subscription_status)}
+          statusLabel={data.subscription_status ? subscriptionStatusLabel(data.subscription_status) : data.is_premium ? "Premium е включен" : subscriptionStatusLabel(null)}
+          periodLabel={data.subscription_status && data.current_period_end ? formatBgDate(data.current_period_end) : null}
+          hasCustomer={Boolean(data.stripe_customer_id)}
+          portalOnly={managesInPortal(data.subscription_status)}
+          notice={notice}
+        />
         <ProfileEditor
           kind="doctor"
           id={data.id}
@@ -55,6 +72,7 @@ export default async function EditClaimedProfilePage({
           acceptsChildren={data.accepts_children}
           onlineConsultation={data.online_consultation}
         />
+        </div>
       </AccountShell>
     )
   }
@@ -71,6 +89,17 @@ export default async function EditClaimedProfilePage({
 
   return (
     <AccountShell role={role} eyebrow="Табло" title="Редакция на заведение">
+      <div className="grid gap-4">
+      <PremiumPanel
+        kind="facility"
+        id={data.id}
+        active={isPremiumStatus(data.subscription_status)}
+        statusLabel={data.subscription_status ? subscriptionStatusLabel(data.subscription_status) : data.is_premium ? "Premium е включен" : subscriptionStatusLabel(null)}
+        periodLabel={data.subscription_status && data.current_period_end ? formatBgDate(data.current_period_end) : null}
+        hasCustomer={Boolean(data.stripe_customer_id)}
+        portalOnly={managesInPortal(data.subscription_status)}
+        notice={notice}
+      />
       <ProfileEditor
         kind="facility"
         id={data.id}
@@ -86,6 +115,7 @@ export default async function EditClaimedProfilePage({
         acceptsChildren={data.accepts_children}
         onlineConsultation={data.online_consultation}
       />
+      </div>
     </AccountShell>
   )
 }
