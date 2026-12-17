@@ -161,7 +161,10 @@ export function HeaderAuth() {
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem className={itemClass} render={<Link href="/dashboard/settings" />}>
-          Настройки
+          Настройки на акаунта
+        </DropdownMenuItem>
+        <DropdownMenuItem className={itemClass} render={<Link href="/add" />}>
+          Добави профил
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} onClick={signOut}>

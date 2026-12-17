@@ -57,6 +57,9 @@ export default async function EditClaimedProfilePage({
       )
     }
     if (!data) notFound()
+    if (premiumDashboardOpen(data.is_premium, data.subscription_status)) {
+      redirect(`/dashboard/doctor/${data.id}/premium`)
+    }
     return (
       <AccountShell role={role} eyebrow="Табло" title="Редакция на лекар">
         <div className="grid gap-4">
@@ -90,6 +93,9 @@ export default async function EditClaimedProfilePage({
     )
   }
   if (!data) notFound()
+  if (premiumDashboardOpen(data.is_premium, data.subscription_status)) {
+    redirect(`/dashboard/facility/${data.id}/premium`)
+  }
 
   return (
     <AccountShell role={role} eyebrow="Табло" title="Редакция на заведение">

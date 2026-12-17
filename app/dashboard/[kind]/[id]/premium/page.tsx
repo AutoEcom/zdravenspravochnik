@@ -84,9 +84,6 @@ export default async function PremiumDashboardPage({
             <Link href={`/${loaded.data.slug}`} className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
               Публичен профил
             </Link>
-            <Link href={`/dashboard/${kind}/${id}`} className={buttonVariants({ variant: "ghost", className: "w-full sm:w-auto" })}>
-              Кратък редактор
-            </Link>
           </div>
 
           <PremiumEditor

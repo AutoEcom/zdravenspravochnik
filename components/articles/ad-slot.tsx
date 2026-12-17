@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 
+import { adsBlockedPath } from "@/components/ads/adsense-script"
+
 const publisher = "ca-pub-3680372047577482"
 
 const units = {
@@ -24,20 +26,7 @@ declare global {
 }
 
 function isPrivatePath(pathname: string | null) {
-  if (!pathname) return false
-  return (
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/") ||
-    pathname === "/auth" ||
-    pathname.startsWith("/auth/") ||
-    pathname === "/login" ||
-    pathname.startsWith("/login/") ||
-    pathname === "/premium" ||
-    pathname.startsWith("/premium/") ||
-    pathname === "/dashboard" ||
-    pathname.startsWith("/dashboard/") ||
-    pathname === "/"
-  )
+  return adsBlockedPath(pathname)
 }
 
 export function AdSlot({ slot }: { slot: AdSlotName }) {

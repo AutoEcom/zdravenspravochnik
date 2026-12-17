@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { AdSlot } from "@/components/articles/ad-slot"
+import { AdsMarker } from "@/components/ads/adsense-script"
 import { DoctorCard, type DoctorSummary } from "@/components/doctors/doctor-card"
 import { OpeningHours, openingHourRows } from "@/components/profiles/opening-hours"
 import { PlaceCard } from "@/components/profiles/place-card"
@@ -66,6 +67,7 @@ export function DoctorProfile({
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 pb-48 sm:py-14 md:pb-16 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+      <AdsMarker allow={!doctor.is_premium} />
       <JsonLd
         data={[
           physicianJsonLd(doctor, { specialties: specialtyNames, locality }),
