@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useActionState } from "react"
-import { CircleHelp } from "lucide-react"
+import { Camera, CircleHelp } from "lucide-react"
 import { toast } from "sonner"
 
 import { addGalleryPhoto, removeGalleryPhoto, savePremiumProfile, uploadProfilePhoto } from "@/app/dashboard/premium-actions"
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { galleryPhotoMaxBytes, imageAccept, profilePhotoMaxBytes } from "@/lib/premium/media"
 import type { WorkingHours } from "@/types/database"
 
 const days: { key: keyof WorkingHours; label: string }[] = [
@@ -50,6 +51,10 @@ export function PremiumEditor({
   services,
   photoUrl,
   gallery,
+  specialtyOptions,
+  selectedSpecialties,
+  metaTitle,
+  metaDescription,
 }: {
   kind: "doctor" | "facility"
   id: string
@@ -66,6 +71,10 @@ export function PremiumEditor({
   services: string[]
   photoUrl: string | null
   gallery: string[]
+  specialtyOptions: { name: string; slug: string }[]
+  selectedSpecialties: string[]
+  metaTitle: string
+  metaDescription: string
 }) {
   const [saveState, saveAction, savePending] = useActionState(savePremiumProfile, null)
   const [photoState, photoAction, photoPending] = useActionState(uploadProfilePhoto, null)
@@ -74,6 +83,9 @@ export function PremiumEditor({
   const [brief, setBrief] = useState(shortDescription)
   const [serviceText, setServiceText] = useState(services.join("\n"))
   const [previewUrl, setPreviewUrl] = useState(photoUrl)
+  const [picked, setPicked] = useState(selectedSpecialties)
+  const [specialtyQuery, setSpecialtyQuery] = useState("")
+  const photoInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const state = saveState ?? photoState ?? galleryState ?? removeState
@@ -83,21 +95,72 @@ export function PremiumEditor({
   }, [saveState, photoState, galleryState, removeState])
 
   const previewServices = serviceText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 12)
+  const specialtyNeedle = specialtyQuery.trim().toLocaleLowerCase("bg")
+  const visibleSpecialties = specialtyOptions.filter((item) => !specialtyNeedle || item.name.toLocaleLowerCase("bg").includes(specialtyNeedle))
+
+  function choosePhoto(file: File | undefined) {
+    if (!file) return
+    if (file.size > profilePhotoMaxBytes) {
+      toast.error("Снимката на профила трябва да е до 1 MB.")
+      if (photoInput.current) photoInput.current.value = ""
+      return
+    }
+    setPreviewUrl(URL.createObjectURL(file))
+    const body = new FormData()
+    body.set("kind", kind)
+    body.set("id", id)
+    body.set("photo", file)
+    photoAction(body)
+  }
+
+  function toggleSpecialty(slug: string) {
+    setPicked((current) => {
+      if (current.includes(slug)) return current.filter((item) => item !== slug)
+      if (current.length >= 12) {
+        toast.error("Изберете до 12 специалности.")
+        return current
+      }
+      return [...current, slug]
+    })
+  }
 
   return (
     <div className="grid gap-4">
       <GlassCard variant="strong" className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
-        {previewUrl ? (
-          <img src={previewUrl} alt="" className="size-20 rounded-2xl object-cover" />
-        ) : (
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">
-            {name.slice(0, 1)}
-          </div>
-        )}
+        <div className="relative size-24 shrink-0">
+          {previewUrl ? (
+            <img src={previewUrl} alt="" className="size-24 rounded-2xl object-cover" />
+          ) : (
+            <div className="flex size-24 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground">
+              {name.slice(0, 1)}
+            </div>
+          )}
+          <button
+            type="button"
+            className="absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full border border-white/80 bg-white text-primary shadow-md disabled:opacity-60"
+            title="Сменете снимката. JPEG, PNG или WebP, до 1 MB."
+            aria-label="Сменете снимката"
+            disabled={photoPending}
+            onClick={() => photoInput.current?.click()}
+          >
+            <Camera className="size-4" aria-hidden />
+          </button>
+          <input
+            ref={photoInput}
+            type="file"
+            accept={imageAccept}
+            className="sr-only"
+            onChange={(event) => {
+              choosePhoto(event.target.files?.[0])
+              event.target.value = ""
+            }}
+          />
+        </div>
         <div className="min-w-0">
           <p className="text-xs font-medium text-primary">Преглед преди запис</p>
           <h2 className="truncate text-lg font-semibold">{name}</h2>
-          <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{brief || "Краткото описание ще се появи тук."}</p>
+          <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{brief || "Краткото представяне ще се появи тук."}</p>
+          {photoPending ? <p className="mt-1 text-xs text-muted-foreground">Качване на снимката…</p> : null}
           {previewServices.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {previewServices.map((service) => (
@@ -108,40 +171,10 @@ export function PremiumEditor({
         </div>
       </GlassCard>
 
-      <form action={photoAction} className="grid gap-3">
-        <input type="hidden" name="kind" value={kind} />
-        <input type="hidden" name="id" value={id} />
-        <GlassCard variant="panel" className="grid gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Снимка</h2>
-            <Hint text="Показва се най-отгоре в профила. JPEG, PNG или WebP, до 2 MB." />
-          </div>
-          <p className="text-xs text-muted-foreground">JPEG, PNG или WebP, до 2 MB. Първо вижте прегледа, после качете.</p>
-          <Input
-            name="photo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (!file) return
-              if (file.size > 2 * 1024 * 1024) {
-                toast.error("Снимката трябва да е до 2 MB.")
-                event.target.value = ""
-                return
-              }
-              setPreviewUrl(URL.createObjectURL(file))
-            }}
-          />
-          <Button type="submit" disabled={photoPending} className="w-full sm:w-auto">
-            {photoPending ? "Качване…" : "Качи снимката"}
-          </Button>
-        </GlassCard>
-      </form>
-
       <GlassCard variant="panel" className="grid gap-3">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold">Галерия</h2>
-          <Hint text="До 6 допълнителни снимки под описанието в публичния профил." />
+          <Hint text="До 6 допълнителни снимки под описанието. JPEG, PNG или WebP, до 1,5 MB." />
         </div>
         {gallery.length > 0 ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -162,13 +195,24 @@ export function PremiumEditor({
         ) : (
           <p className="text-sm text-muted-foreground">Все още няма допълнителни снимки.</p>
         )}
-        <form action={galleryAction} className="grid gap-3">
+        <form
+          action={galleryAction}
+          className="grid gap-3"
+          onSubmit={(event) => {
+            const file = new FormData(event.currentTarget).get("photo")
+            if (file instanceof File && file.size > galleryPhotoMaxBytes) {
+              event.preventDefault()
+              toast.error("Снимката за галерията трябва да е до 1,5 MB.")
+            }
+          }}
+        >
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={id} />
-          <Input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+          <Input name="photo" type="file" accept={imageAccept} />
           <Button type="submit" variant="outline" disabled={galleryPending || gallery.length >= 6} className="w-full sm:w-auto">
             {galleryPending ? "Качване…" : "Добави в галерията"}
           </Button>
+          {galleryState && !galleryState.ok ? <p className="text-sm text-danger-foreground">{galleryState.message}</p> : null}
         </form>
       </GlassCard>
 
@@ -178,17 +222,62 @@ export function PremiumEditor({
         <GlassCard variant="panel" className="grid gap-4">
           <div className="grid gap-2">
             <div className="flex items-center gap-2">
-              <Label htmlFor="short_description">Кратко описание</Label>
-              <Hint text="Стои под името в профила и в картите в списъците." />
+              <Label htmlFor="short_description">Кратко представяне</Label>
+              <Hint text="Екстрактът под името в профила и в картите в списъците. До 280 знака." />
             </div>
             <textarea id="short_description" name="short_description" maxLength={280} rows={3} value={brief} onChange={(event) => setBrief(event.target.value)} className={fieldClass} />
           </div>
           <div className="grid gap-2">
             <div className="flex items-center gap-2">
-              <Label htmlFor="description">Описание</Label>
-              <Hint text="По-дългият текст в секцията за специалиста или заведението." />
+              <Label htmlFor="description">{kind === "doctor" ? "Биография" : "Описание"}</Label>
+              <Hint text="Пълният текст в публичния профил. Отделен е от краткото представяне." />
             </div>
             <textarea id="description" name="description" maxLength={5000} rows={8} defaultValue={description} className={fieldClass} />
+          </div>
+          <fieldset className="grid gap-3">
+            <div className="flex items-center gap-2">
+              <legend className="text-sm font-medium">Специалности</legend>
+              <Hint text="Само специалностите от справочника. Така профилът влиза в правилните категории и в търсенето." />
+            </div>
+            {picked.map((slug) => (
+              <input key={slug} type="hidden" name="specialties" value={slug} />
+            ))}
+            <Input
+              value={specialtyQuery}
+              onChange={(event) => setSpecialtyQuery(event.target.value)}
+              placeholder="Търсене на специалност"
+              aria-label="Търсене на специалност"
+            />
+            <div className="grid max-h-56 gap-2 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/60 p-3">
+              {visibleSpecialties.length > 0 ? visibleSpecialties.map((item) => (
+                <label key={item.slug} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={picked.includes(item.slug)}
+                    onChange={() => toggleSpecialty(item.slug)}
+                  />
+                  {item.name}
+                </label>
+              )) : (
+                <p className="text-sm text-muted-foreground">Няма специалност с това име.</p>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">{picked.length} от 12</p>
+          </fieldset>
+          <div className="grid gap-2">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="meta_title">SEO заглавие</Label>
+              <Hint text="Заглавието в търсачките. Ако е празно, се ползва името на профила. Към него се добавя „| Здравен справочник“." />
+            </div>
+            <Input id="meta_title" name="meta_title" maxLength={70} defaultValue={metaTitle} />
+          </div>
+          <div className="grid gap-2">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="meta_description">SEO описание</Label>
+              <Hint text="Текстът под заглавието в търсачките и в структурираните данни. До 160 знака." />
+            </div>
+            <textarea id="meta_description" name="meta_description" maxLength={160} rows={3} defaultValue={metaDescription} className={fieldClass} />
           </div>
           <div className="grid gap-2">
             <div className="flex items-center gap-2">

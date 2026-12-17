@@ -1,5 +1,6 @@
 import Script from "next/script"
 
+import { AdSenseScript } from "@/components/ads/adsense-script"
 import { CookieConsent } from "@/components/layout/cookie-consent"
 import { Footer } from "@/components/layout/footer"
 import { Header } from "@/components/layout/header"
@@ -22,11 +23,7 @@ export default function PublicLayout({
           gtag('config', '${gaMeasurementId}');
         `}
       </Script>
-      <Script
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3680372047577482"
-        strategy="afterInteractive"
-        crossOrigin="anonymous"
-      />
+      <AdSenseScript />
       <a
         href="#content"
         className="sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:inline-flex focus:h-11 focus:items-center focus:rounded-xl focus:bg-primary focus:px-4 focus:text-sm focus:font-medium focus:text-primary-foreground focus:outline-none"

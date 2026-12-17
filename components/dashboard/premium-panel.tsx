@@ -13,6 +13,7 @@ export function PremiumPanel({
   active,
   statusLabel,
   periodLabel,
+  periodCaption,
   hasCustomer,
   portalOnly,
   notice,
@@ -23,6 +24,7 @@ export function PremiumPanel({
   active: boolean
   statusLabel: string
   periodLabel: string | null
+  periodCaption?: string
   hasCustomer: boolean
   portalOnly: boolean
   notice: "success" | "cancel" | null
@@ -63,10 +65,16 @@ export function PremiumPanel({
       <div className="grid gap-1">
         <p className="text-xs font-medium tracking-wide text-primary uppercase">Premium</p>
         <h2 className="text-lg font-semibold">{statusLabel}</h2>
+        {periodLabel ? (
+          <p className="text-sm">
+            <span className="text-muted-foreground">{periodCaption ?? "Валиден до"}: </span>
+            <span className="font-medium">{periodLabel}</span>
+          </p>
+        ) : null}
         <p className="text-sm text-muted-foreground">
           {message
             ? message
-            : `${periodLabel ? `Валиден до ${periodLabel}. ` : ""}${premiumPriceEuro} € годишно. На публичния профил се показва знак Premium, а профилът стои по-напред в списъците.`}
+            : `${premiumPriceEuro} € годишно. На публичния профил се показва знак Premium, а профилът стои по-напред в списъците.`}
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -81,9 +89,10 @@ export function PremiumPanel({
             variant="outline"
             className="w-full sm:w-auto"
             disabled={pending !== null}
+            title="Карта, фактури и прекратяване на абонамента."
             onClick={() => open("/api/stripe/portal", "portal")}
           >
-            {pending === "portal" ? "Пренасочване…" : "Управление на абонамента"}
+            {pending === "portal" ? "Пренасочване…" : "Портал на Stripe"}
           </Button>
         ) : null}
       </div>

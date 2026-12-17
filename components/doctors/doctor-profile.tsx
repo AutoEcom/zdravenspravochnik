@@ -137,7 +137,7 @@ export function DoctorProfile({
       <ProfileServices services={doctor.services} />
       <ProfileGallery title="Галерия" urls={doctor.gallery} />
 
-      <AdSlot slot="profile-in-content" />
+      {doctor.is_premium ? null : <AdSlot slot="profile-in-content" />}
 
       {hasHours || address ? (
         <div className={hasHours && address ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
@@ -187,7 +187,7 @@ export function DoctorProfile({
         viewCount={doctor.view_count}
       />
 
-      {related.length > 0 ? (
+      {!doctor.is_premium && related.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="related-doctors">
           <h2 id="related-doctors">Други специалисти в {locality ?? "града"}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -204,7 +204,7 @@ export function DoctorProfile({
       </div>
 
       <aside className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:self-start">
-        <ProfileAside />
+        <ProfileAside ads={!doctor.is_premium} showJoin={!doctor.is_premium && !doctor.is_claimed} />
       </aside>
     </main>
   )

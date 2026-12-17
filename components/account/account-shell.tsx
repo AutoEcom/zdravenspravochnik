@@ -12,16 +12,19 @@ export function AccountShell({
   eyebrow,
   title,
   children,
+  wide = false,
 }: {
   role: UserRole
   eyebrow: string
   title: string
   children: React.ReactNode
+  wide?: boolean
 }) {
+  const width = wide ? "max-w-5xl" : "max-w-3xl"
   return (
     <div className="min-h-screen">
       <header className="glass sticky top-0 z-40">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-3">
+        <div className={`mx-auto flex ${width} flex-wrap items-center gap-2 px-4 py-3`}>
           <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Здравен справочник">
             <LogoMark className="size-9" />
             <span className="hidden text-sm font-semibold text-primary sm:inline">справочник</span>
@@ -67,7 +70,7 @@ export function AccountShell({
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl px-4 py-8">
+      <main className={`mx-auto w-full ${width} px-4 py-8`}>
         <p className="text-sm font-medium text-primary">{eyebrow}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         <div className="mt-6">{children}</div>

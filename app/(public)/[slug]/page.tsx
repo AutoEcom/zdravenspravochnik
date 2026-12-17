@@ -55,18 +55,24 @@ const resolvePublicSlug = cache(async (slug: string) => {
   return null
 })
 
+function plain(value: string | null | undefined) {
+  return value?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() ?? ""
+}
+
 function descriptionFor(match: Exclude<NonNullable<Awaited<ReturnType<typeof resolvePublicSlug>>>, { kind: "article" }>) {
   if (match.kind === "doctor") {
     return (
-      match.doctor.short_description ||
-      match.doctor.bio?.slice(0, 160) ||
+      plain(match.doctor.meta_description).slice(0, 160) ||
+      plain(match.doctor.short_description).slice(0, 160) ||
+      plain(match.doctor.bio).slice(0, 160) ||
       displayName(match.doctor.title, match.doctor.full_name)
     )
   }
 
   return (
-    match.facility.short_description ||
-    match.facility.description?.slice(0, 160) ||
+    plain(match.facility.meta_description).slice(0, 160) ||
+    plain(match.facility.short_description).slice(0, 160) ||
+    plain(match.facility.description).slice(0, 160) ||
     cleanDisplayName(match.facility.name)
   )
 }
@@ -90,10 +96,11 @@ export async function generateMetadata({
 
   if (match.kind === "article") return articlePageMetadata(match.article)
 
-  const title =
+  const fallbackTitle =
     match.kind === "doctor"
       ? displayName(match.doctor.title, match.doctor.full_name)
       : cleanDisplayName(match.facility.name)
+  const title = (match.kind === "doctor" ? plain(match.doctor.meta_title) : plain(match.facility.meta_title)) || fallbackTitle
 
   const image = match.kind === "doctor" ? match.doctor.photo_url : match.facility.photo_url
 
@@ -120,9 +127,9 @@ export default async function PublicSlugPage({
 
   if (match.kind === "doctor") {
     const city = match.doctor.cities[0]
-    const related = city
-      ? await safeQuery(() => getDoctorsInCity(city, match.doctor.id), [])
-      : []
+    const related = match.doctor.is_premium || !city
+      ? []
+      : await safeQuery(() => getDoctorsInCity(city, match.doctor.id), [])
 
     return (
       <DoctorProfile
@@ -135,9 +142,9 @@ export default async function PublicSlugPage({
   }
 
   const city = match.facility.cities[0]
-  const related = city
-    ? await safeQuery(() => getFacilitiesInCity(city, match.facility.id), [])
-    : []
+  const related = match.facility.is_premium || !city
+    ? []
+    : await safeQuery(() => getFacilitiesInCity(city, match.facility.id), [])
 
   return (
     <FacilityProfile

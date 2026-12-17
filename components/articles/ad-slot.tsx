@@ -31,7 +31,11 @@ function isPrivatePath(pathname: string | null) {
     pathname === "/auth" ||
     pathname.startsWith("/auth/") ||
     pathname === "/login" ||
-    pathname.startsWith("/login/")
+    pathname.startsWith("/login/") ||
+    pathname === "/premium" ||
+    pathname.startsWith("/premium/") ||
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/")
   )
 }
 

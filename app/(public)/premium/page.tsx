@@ -13,16 +13,35 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = createPageMetadata({
   title: "Premium",
-  description: "Premium профил за лекари и лечебни заведения: знак, снимки, галерия и статистика. 87 € годишно.",
+  description: "Годишен план за заявен профил: без реклами, без „Други специалисти“, приоритет в търсенето и статистика. 87 € годишно.",
   path: "/premium",
 })
 
 const benefits = [
-  "Знак Premium и по-видимо място в списъците",
-  "Снимка на профила и галерия до 6 кадъра",
-  "Услуги, описание, работно време и контакти на едно място",
-  "Прегледи на профила за последните 30 дни и общо",
-  "Управление на абонамента през Stripe",
+  {
+    title: "Без реклами",
+    text: "На публичния профил не се зареждат рекламни карета.",
+  },
+  {
+    title: "Без „Други специалисти“",
+    text: "Под профила не се показват чужди карти. Посетителят остава при вас.",
+  },
+  {
+    title: "Приоритет в търсенето",
+    text: "Premium профилите се подреждат преди останалите в списъците и в резултатите.",
+  },
+  {
+    title: "Статистика",
+    text: "Зареждания на страницата за последните 30 дни и общо от пускането.",
+  },
+  {
+    title: "Снимка, галерия и услуги",
+    text: "Собствена снимка, до 6 кадъра и списък с услугите, които предлагате.",
+  },
+  {
+    title: "SEO заглавие и описание",
+    text: "Вие определяте текста, който търсачките показват за профила.",
+  },
 ]
 
 export default async function PremiumPage({
@@ -36,42 +55,38 @@ export default async function PremiumPage({
   const profiles = user ? await claimedProfiles(user.id) : []
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:py-16">
-      <div className="max-w-2xl">
-        <p className="text-sm font-medium text-primary">Здравен справочник</p>
-        <h1 className="mt-3">Premium за вашия профил</h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          По-ясна витрина за лекар или лечебно заведение: снимки, услуги и спокойна статистика, без да променяме безплатните профили.
-        </p>
-      </div>
-
-      <GlassCard variant="strong" className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end">
-        <div>
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:py-14">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end">
+        <div className="max-w-2xl">
+          <p className="text-sm font-medium text-primary">Здравен справочник</p>
+          <h1 className="mt-3 text-3xl tracking-tight sm:text-4xl">Профилът ви, без чужди реклами</h1>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Premium е годишен план за лекар или лечебно заведение, което вече е заявило профила си. Страницата остава в справочника, но се показва по-чисто и по-напред.
+          </p>
+        </div>
+        <GlassCard variant="strong" className="grid gap-1">
           <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} €</p>
           <p className="text-sm text-muted-foreground">годишно за един профил</p>
-        </div>
-        <ul className="grid gap-3">
-          {benefits.map((benefit) => (
-            <li key={benefit} className="flex gap-2 text-sm">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              <span>{benefit}</span>
-            </li>
-          ))}
-        </ul>
-      </GlassCard>
+          <p className="mt-2 text-sm">Плащане и фактури през Stripe.</p>
+        </GlassCard>
+      </div>
 
       {!user ? (
-        <GlassCard variant="panel" className="grid gap-3">
-          <h2 className="text-lg font-semibold">Активиране</h2>
-          <p className="text-sm text-muted-foreground">Влезте с профила, с който сте заявили лекар или заведение.</p>
+        <GlassCard variant="panel" className="grid gap-3 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Активиране</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Влезте с профила, с който сте заявили лекар или заведение.</p>
+          </div>
           <Link href="/login?next=/premium" className={buttonVariants({ className: "w-full sm:w-auto" })}>
             Вход и активиране
           </Link>
         </GlassCard>
       ) : profiles.length === 0 ? (
-        <GlassCard variant="panel" className="grid gap-3">
-          <h2 className="text-lg font-semibold">Първо заявете профил</h2>
-          <p className="text-sm text-muted-foreground">Premium се включва към вече потвърден лекар или лечебно заведение.</p>
+        <GlassCard variant="panel" className="grid gap-3 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Първо заявете профил</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Premium се включва към вече потвърден лекар или лечебно заведение.</p>
+          </div>
           <Link href="/claim" className={buttonVariants({ className: "w-full sm:w-auto" })}>
             Заяви профил
           </Link>
@@ -100,6 +115,20 @@ export default async function PremiumPage({
           })}
         </ul>
       )}
+
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {benefits.map((benefit) => (
+          <li key={benefit.title}>
+            <GlassCard className="grid h-full gap-2 border-success/30! bg-success/10 shadow-sm backdrop-blur-md">
+              <div className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                <h2 className="text-base font-semibold">{benefit.title}</h2>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">{benefit.text}</p>
+            </GlassCard>
+          </li>
+        ))}
+      </ul>
 
       <p className="text-xs text-muted-foreground">
         Плащането минава през Stripe. След потвърждение знакът Premium се появява на публичния профил. Справочникът не е медицинска услуга.

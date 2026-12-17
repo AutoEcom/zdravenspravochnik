@@ -138,7 +138,7 @@ export function FacilityProfile({
       <ProfileServices services={facility.services} />
       <ProfileGallery title="Галерия" urls={facility.gallery} />
 
-      <AdSlot slot="profile-in-content" />
+      {facility.is_premium ? null : <AdSlot slot="profile-in-content" />}
 
       {hasHours || address ? (
         <div className={hasHours && address ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
@@ -188,7 +188,7 @@ export function FacilityProfile({
         viewCount={facility.view_count}
       />
 
-      {related.length > 0 ? (
+      {!facility.is_premium && related.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="related-facilities">
           <h2 id="related-facilities">Други заведения в {locality ?? "града"}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -205,7 +205,7 @@ export function FacilityProfile({
       </div>
 
       <aside className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:self-start">
-        <ProfileAside />
+        <ProfileAside ads={!facility.is_premium} showJoin={!facility.is_premium && !facility.is_claimed} />
       </aside>
     </main>
   )

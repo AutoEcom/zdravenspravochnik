@@ -106,6 +106,8 @@ export type Doctor = {
   current_period_end: string | null
   gallery: string[]
   services: string[]
+  meta_title: string | null
+  meta_description: string | null
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -144,6 +146,8 @@ export type Facility = {
   current_period_end: string | null
   gallery: string[]
   services: string[]
+  meta_title: string | null
+  meta_description: string | null
   accepts_nhif: boolean
   accepts_children: boolean
   online_consultation: boolean
@@ -330,6 +334,8 @@ export type DoctorInsert = {
   current_period_end?: string | null
   gallery?: string[]
   services?: string[]
+  meta_title?: string | null
+  meta_description?: string | null
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean
@@ -368,6 +374,8 @@ export type FacilityInsert = {
   current_period_end?: string | null
   gallery?: string[]
   services?: string[]
+  meta_title?: string | null
+  meta_description?: string | null
   accepts_nhif?: boolean
   accepts_children?: boolean
   online_consultation?: boolean

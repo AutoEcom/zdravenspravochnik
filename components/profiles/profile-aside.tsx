@@ -21,7 +21,7 @@ const fallbackTopics = [
   { slug: "hranene-i-metabolizam", name: "Хранене и метаболизъм", color: null },
 ]
 
-export async function ProfileAside() {
+export async function ProfileAside({ ads = true, showJoin = true }: { ads?: boolean; showJoin?: boolean }) {
   const [news, categories] = await Promise.all([
     safeQuery(() => getLatestNews(4), []),
     safeQuery(getArticleCatalog, []),
@@ -37,16 +37,18 @@ export async function ProfileAside() {
 
   return (
     <div className="flex flex-col gap-4">
-      <AdSlot slot="profile-sidebar" />
-      <GlassCard variant="panel" className="flex flex-col gap-3">
-        <h2 className="text-lg leading-snug">Включете се в Здравен справочник</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Безплатно и управлявайте профила си интуитивно.
-        </p>
-        <Link href="/add" className={buttonVariants({ variant: "primary", className: "w-full" })}>
-          Добави профил
-        </Link>
-      </GlassCard>
+      {ads ? <AdSlot slot="profile-sidebar" /> : null}
+      {showJoin ? (
+        <GlassCard variant="panel" className="flex flex-col gap-3">
+          <h2 className="text-lg leading-snug">Включете се в Здравен справочник</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Безплатно и управлявайте профила си интуитивно.
+          </p>
+          <Link href="/add" className={buttonVariants({ variant: "primary", className: "w-full" })}>
+            Добави профил
+          </Link>
+        </GlassCard>
+      ) : null}
       {news.length > 0 ? (
         <GlassCard variant="panel" className="flex flex-col gap-3">
           <h2 className="text-lg">Последни новини</h2>

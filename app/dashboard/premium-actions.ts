@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache"
 
 import { premiumDashboardOpen } from "@/lib/billing/status"
 import { getSessionProfile } from "@/lib/auth/session"
+import { findCatalogOption, getSearchOptions } from "@/lib/content/catalog"
+import { galleryLimit, galleryPhotoMaxBytes, profilePhotoMaxBytes } from "@/lib/premium/media"
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { WorkingHours } from "@/types/database"
 
@@ -13,9 +15,7 @@ const imageTypes = new Map([
   ["image/png", "png"],
   ["image/webp", "webp"],
 ])
-const maxBytes = 2 * 1024 * 1024
 const bucket = "profile-media"
-const galleryLimit = 6
 
 type ActionState = { ok: boolean; message: string }
 type Kind = "doctor" | "facility"
@@ -54,8 +54,8 @@ function cleanEmail(value: string | null) {
 
 function premiumDbMessage(error: { message?: string } | null, fallback: string) {
   const message = error?.message ?? ""
-  if (/gallery|services|profile-media|profile_view_days|subscription_status|schema cache/i.test(message)) {
-    return "Базата още няма полетата за Premium. Пуснете миграциите 014 и 015 в Supabase."
+  if (/gallery|services|meta_title|meta_description|profile-media|profile_view_days|subscription_status|schema cache|bucket/i.test(message)) {
+    return "Базата още няма полетата или хранилището за Premium. Пуснете миграциите 014, 015 и 016 в Supabase."
   }
   return fallback
 }
@@ -76,6 +76,7 @@ type OwnedProfile = {
     subscription_status: string | null
     gallery: string[] | null
     photo_url: string | null
+    specialties: string[] | null
   }
 }
 
@@ -83,7 +84,7 @@ async function ownedPremium(kind: Kind, id: string, userId: string): Promise<{ e
   const admin = createAdminClient()
   const { data, error } = await admin
     .from(kind === "doctor" ? "doctors" : "facilities")
-    .select("id, slug, is_premium, subscription_status, gallery, photo_url")
+    .select("id, slug, is_premium, subscription_status, gallery, photo_url, specialties")
     .eq("id", id)
     .eq("claimed_by", userId)
     .eq("is_claimed", true)
@@ -110,15 +111,33 @@ function servicesFrom(formData: FormData) {
   )].slice(0, 12)
 }
 
-async function readImage(formData: FormData): Promise<{ error: string } | { file: File; ext: string; bytes: Uint8Array }> {
+async function readImage(
+  formData: FormData,
+  limit: number,
+  tooBig: string
+): Promise<{ error: string } | { file: File; ext: string; bytes: Uint8Array }> {
   const file = formData.get("photo")
   if (!(file instanceof File) || file.size === 0) return { error: "Изберете снимка." }
-  if (file.size > maxBytes) return { error: "Снимката трябва да е до 2 MB." }
+  if (file.size > limit) return { error: tooBig }
   const ext = imageTypes.get(file.type)
   if (!ext) return { error: "Снимката трябва да е JPEG, PNG или WebP." }
   const bytes = new Uint8Array(await file.arrayBuffer())
-  if (bytes.byteLength > maxBytes) return { error: "Снимката трябва да е до 2 MB." }
+  if (bytes.byteLength > limit) return { error: tooBig }
   return { file, ext, bytes }
+}
+
+async function specialtiesFrom(formData: FormData, existing: string[]) {
+  const { specialties } = await getSearchOptions()
+  const next: string[] = []
+  for (const raw of formData.getAll("specialties")) {
+    const value = String(raw).trim()
+    if (!value) continue
+    const match = findCatalogOption(specialties, value)
+    const slug = match?.slug ?? (existing.includes(value) ? value : null)
+    if (slug && !next.includes(slug)) next.push(slug)
+  }
+  if (next.length > 12) return { error: "Изберете до 12 специалности." }
+  return { specialties: next }
 }
 
 function publicUrl(path: string) {
@@ -141,9 +160,13 @@ export async function savePremiumProfile(_prev: ActionState | null, formData: Fo
   if ("error" in email && email.error) return { ok: false, message: email.error }
   const parsedHours = parseHours(formData)
   if (!("hours" in parsedHours)) return { ok: false, message: parsedHours.error }
+  const specialties = await specialtiesFrom(formData, owned.row.specialties ?? [])
+  if ("error" in specialties) return { ok: false, message: specialties.error ?? "Изберете до 12 специалности." }
 
   const shared = {
     short_description: textValue(formData, "short_description", 280),
+    meta_title: textValue(formData, "meta_title", 70),
+    meta_description: textValue(formData, "meta_description", 160),
     phone: textValue(formData, "phone", 40),
     email: email.value,
     website: website.value,
@@ -152,6 +175,7 @@ export async function savePremiumProfile(_prev: ActionState | null, formData: Fo
     accepts_children: formData.get("accepts_children") === "on",
     online_consultation: formData.get("online_consultation") === "on",
     services: servicesFrom(formData),
+    specialties: specialties.specialties,
   }
   const description = textValue(formData, "description", 5000)
   const error = input.kind === "doctor"
@@ -169,7 +193,7 @@ export async function uploadProfilePhoto(_prev: ActionState | null, formData: Fo
   if (!input) return { ok: false, message: "Невалиден профил." }
   const owned = await ownedPremium(input.kind, input.id, user.id)
   if ("error" in owned) return { ok: false, message: owned.error }
-  const image = await readImage(formData)
+  const image = await readImage(formData, profilePhotoMaxBytes, "Снимката на профила трябва да е до 1 MB.")
   if ("error" in image) return { ok: false, message: image.error }
 
   const path = `${input.kind}/${input.id}/avatar.${image.ext}`
@@ -198,7 +222,7 @@ export async function addGalleryPhoto(_prev: ActionState | null, formData: FormD
   if ("error" in owned) return { ok: false, message: owned.error }
   const gallery = owned.row.gallery ?? []
   if (gallery.length >= galleryLimit) return { ok: false, message: "Галерията побира до 6 снимки." }
-  const image = await readImage(formData)
+  const image = await readImage(formData, galleryPhotoMaxBytes, "Снимката за галерията трябва да е до 1,5 MB.")
   if ("error" in image) return { ok: false, message: image.error }
 
   const path = `${input.kind}/${input.id}/gallery/${crypto.randomUUID()}.${image.ext}`
