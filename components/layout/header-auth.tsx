@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
 
+import { AuthDialogButton } from "@/components/auth/auth-dialog-button"
 import { isUserRole } from "@/lib/auth/roles"
 import { createClient } from "@/lib/supabase/client"
 import {
@@ -111,12 +112,10 @@ export function HeaderAuth() {
 
   if (session.status === "out") {
     return (
-      <Link
-        href="/login"
-        className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      >
-        Вход
-      </Link>
+      <AuthDialogButton
+        label="Вход"
+        className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      />
     )
   }
 

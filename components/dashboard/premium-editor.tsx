@@ -248,7 +248,7 @@ export function PremiumEditor({
               placeholder="Търсене на специалност"
               aria-label="Търсене на специалност"
             />
-            <div className="grid max-h-56 gap-2 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/60 p-3">
+            <div className="grid max-h-[min(32rem,70dvh)] gap-2 overflow-y-scroll rounded-2xl border border-slate-200/80 bg-white/60 p-3">
               {visibleSpecialties.length > 0 ? visibleSpecialties.map((item) => (
                 <label key={item.slug} className="flex items-center gap-2 text-sm">
                   <input
@@ -263,7 +263,9 @@ export function PremiumEditor({
                 <p className="text-sm text-muted-foreground">Няма специалност с това име.</p>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">{picked.length} от 12</p>
+            <p className="text-xs text-muted-foreground">
+              {specialtyOptions.length} специалности в справочника · избрани {picked.length} от 12
+            </p>
           </fieldset>
           <div className="grid gap-2">
             <div className="flex items-center gap-2">

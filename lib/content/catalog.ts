@@ -136,21 +136,41 @@ async function publishedTerms(supabase: NonNullable<ReturnType<typeof publicClie
   return { specialties, cities }
 }
 
+async function pagedCatalog(
+  load: (from: number, to: number) => PromiseLike<{ data: CatalogRow[] | null; error: { message: string } | null }>,
+) {
+  const rows: CatalogRow[] = []
+  const pageSize = 1000
+  let from = 0
+  while (true) {
+    const { data, error } = await load(from, from + pageSize - 1)
+    if (error) return []
+    rows.push(...(data ?? []))
+    if (!data || data.length < pageSize) break
+    from += pageSize
+  }
+  return rows
+}
+
 const loadSearchCatalog = unstable_cache(
   async () => {
     const supabase = publicClient()
     if (!supabase) return { specialtyRows: [] as CatalogRow[], cityRows: [] as CatalogRow[], specialties: [] as string[], cities: [] as string[] }
 
-    const [specialtyResult, cityResult, doctorTerms, facilityTerms] = await Promise.all([
-      supabase.from("specialties").select("name, slug, description").order("name", { ascending: true }),
-      supabase.from("cities").select("name, slug").order("name", { ascending: true }),
+    const [specialtyRows, cityRows, doctorTerms, facilityTerms] = await Promise.all([
+      pagedCatalog((from, to) =>
+        supabase.from("specialties").select("name, slug, description").order("name", { ascending: true }).range(from, to),
+      ),
+      pagedCatalog((from, to) =>
+        supabase.from("cities").select("name, slug").order("name", { ascending: true }).range(from, to),
+      ),
       publishedTerms(supabase, "doctors"),
       publishedTerms(supabase, "facilities"),
     ])
 
     return {
-      specialtyRows: specialtyResult.error ? [] : (specialtyResult.data ?? []),
-      cityRows: cityResult.error ? [] : (cityResult.data ?? []),
+      specialtyRows,
+      cityRows,
       specialties: [...doctorTerms.specialties, ...facilityTerms.specialties],
       cities: [...doctorTerms.cities, ...facilityTerms.cities],
     }

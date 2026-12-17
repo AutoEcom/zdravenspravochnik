@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
 
+import { AuthDialogButton } from "@/components/auth/auth-dialog-button"
 import { UpgradeButton } from "@/components/billing/upgrade-button"
 import { createPageMetadata } from "@/components/seo/page-meta"
 import { buttonVariants } from "@/components/ui/button"
@@ -77,9 +78,13 @@ export default async function PremiumPage({
             <h2 className="text-lg font-semibold">Активиране</h2>
             <p className="mt-1 text-sm text-muted-foreground">Влезте с профила, с който сте заявили лекар или заведение.</p>
           </div>
-          <Link href="/login?next=/premium" className={buttonVariants({ className: "w-full sm:w-auto" })}>
-            Вход и активиране
-          </Link>
+          <AuthDialogButton
+            label="Вход и активиране"
+            next="/premium"
+            title="Вход и активиране"
+            description="Влезте или се регистрирайте. След това оставате тук и избирате профил за Premium."
+            className={buttonVariants({ className: "w-full sm:w-auto" })}
+          />
         </GlassCard>
       ) : profiles.length === 0 ? (
         <GlassCard variant="panel" className="grid gap-3 sm:flex sm:items-center sm:justify-between">

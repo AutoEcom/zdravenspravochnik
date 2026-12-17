@@ -52,7 +52,7 @@ function authMessage(error: { message: string }) {
   return "Входът не успя. Проверете данните и опитайте отново."
 }
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, onAuthenticated }: { next: string; onAuthenticated?: () => void }) {
   const [mode, setMode] = useState<Mode>("password")
   const [googlePending, setGooglePending] = useState(false)
   const form = useForm<LoginValues>({
@@ -95,7 +95,7 @@ export function LoginForm({ next }: { next: string }) {
         return
       }
       if (data.session) {
-        window.location.assign(continuePath)
+        await finish()
         return
       }
       toast.success("Профилът е създаден. Ако има писмо за потвърждение, отворете линка в него.")
@@ -110,7 +110,20 @@ export function LoginForm({ next }: { next: string }) {
       toast.error(authMessage(error))
       return
     }
-    window.location.assign(continuePath)
+    await finish()
+  }
+
+  async function finish() {
+    const continuePath = next ? `/auth/continue?next=${encodeURIComponent(next)}` : "/auth/continue"
+    if (!onAuthenticated) {
+      window.location.assign(continuePath)
+      return
+    }
+    const ready = await fetch("/api/auth/session", { method: "POST" })
+    if (!ready.ok) {
+      toast.error("Входът е успешен, но профилът не се зареди. Опреснете страницата.")
+    }
+    onAuthenticated()
   }
 
   async function signInWithGoogle() {
