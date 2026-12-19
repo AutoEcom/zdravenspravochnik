@@ -1,9 +1,5 @@
 import Stripe from "stripe"
 
-import { premiumPriceEuro } from "@/lib/billing/status"
-
-const premiumLookupKey = "premium_yearly"
-
 let stripeClient: Stripe | null = null
 
 export function getStripe() {
@@ -19,23 +15,18 @@ export function stripeConfigured() {
 
 export async function premiumPriceId() {
   const configured = process.env.STRIPE_PREMIUM_PRICE_ID?.trim()
-  if (configured) return configured
+  if (!configured) throw new Error("Липсва STRIPE_PREMIUM_PRICE_ID.")
+  if (!/^price_[A-Za-z0-9]+$/.test(configured)) throw new Error("STRIPE_PREMIUM_PRICE_ID е невалиден.")
 
-  const stripe = getStripe()
-  const existing = await stripe.prices.list({ lookup_keys: [premiumLookupKey], limit: 1 })
-  const found = existing.data.find((price) => price.active && price.currency === "eur")
-  if (found) return found.id
+  try {
+    const price = await getStripe().prices.retrieve(configured)
+    if (!price.active || !price.recurring) throw new Error("STRIPE_PREMIUM_PRICE_ID е невалиден.")
+  } catch (error) {
+    if (error instanceof Error && error.message === "STRIPE_PREMIUM_PRICE_ID е невалиден.") throw error
+    throw new Error("STRIPE_PREMIUM_PRICE_ID е невалиден.")
+  }
 
-  const created = await stripe.prices.create({
-    currency: "eur",
-    unit_amount: premiumPriceEuro * 100,
-    recurring: { interval: "year" },
-    lookup_key: premiumLookupKey,
-    transfer_lookup_key: true,
-    nickname: "Premium yearly",
-    product_data: { name: "Premium" },
-  })
-  return created.id
+  return configured
 }
 
 export function subscriptionPeriodEnd(subscription: Stripe.Subscription) {

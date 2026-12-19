@@ -90,7 +90,10 @@ async function ensureCustomer(kind: BillingKind, profile: OwnedProfile, email: s
   if (profile.stripe_customer_id) {
     try {
       const customer = await stripe.customers.retrieve(profile.stripe_customer_id)
-      if (!customer.deleted) return profile.stripe_customer_id
+      if (!customer.deleted) {
+        await stripe.customers.update(profile.stripe_customer_id, { preferred_locales: ["bg"] })
+        return profile.stripe_customer_id
+      }
     } catch (error) {
       const missing = error instanceof Error && /No such customer/i.test(error.message)
       if (!missing) throw error
@@ -100,6 +103,7 @@ async function ensureCustomer(kind: BillingKind, profile: OwnedProfile, email: s
   const customer = await stripe.customers.create({
     email: email ?? undefined,
     name: profile.name || undefined,
+    preferred_locales: ["bg"],
     metadata: { kind, profile_id: profile.id },
   })
   const admin = createAdminClient()
@@ -131,8 +135,10 @@ export async function startPremiumCheckout(kind: BillingKind, profile: OwnedProf
 export async function startBillingPortal(profile: OwnedProfile, kind: BillingKind) {
   if (!profile.stripe_customer_id) throw new Error("Няма запис за плащане.")
   const stripe = getStripe()
+  await stripe.customers.update(profile.stripe_customer_id, { preferred_locales: ["bg"] })
   const session = await stripe.billingPortal.sessions.create({
     customer: profile.stripe_customer_id,
+    locale: "bg",
     return_url: `${appOrigin()}/dashboard/${kind}/${profile.id}/premium`,
   })
   return session.url

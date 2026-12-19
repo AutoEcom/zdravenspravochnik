@@ -42,12 +42,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ url })
   } catch (error) {
     console.error(error)
-    return NextResponse.json({ message: checkoutMessage(error) }, { status: 502 })
+    const message = checkoutMessage(error)
+    const status = /STRIPE_SECRET_KEY|STRIPE_PREMIUM_PRICE_ID/.test(error instanceof Error ? error.message : "") ? 503 : 502
+    return NextResponse.json({ message }, { status })
   }
 }
 
 function checkoutMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ""
   if (/STRIPE_SECRET_KEY/.test(message)) return "Плащанията още не са включени."
+  if (message === "Липсва STRIPE_PREMIUM_PRICE_ID.") return "Липсва цената за Premium. Плащането не може да започне."
+  if (message === "STRIPE_PREMIUM_PRICE_ID е невалиден.") return "Цената за Premium е невалидна. Плащането не може да започне."
   return "Плащането не можа да започне. Опитайте отново."
 }
