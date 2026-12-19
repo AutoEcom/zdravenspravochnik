@@ -151,30 +151,79 @@ function customerIdOf(customer: string | Stripe.Customer | Stripe.DeletedCustome
 
 type SubscriptionTarget = { kind: BillingKind; id: string; stripe_subscription_id: string | null }
 
+export type BillingSyncHint = {
+  kind?: string | null
+  profileId?: string | null
+  eventType?: string
+  eventId?: string
+}
+
+export type BillingSyncResult =
+  | { updated: true; kind: BillingKind; profileId: string; status: string }
+  | { updated: false; reason: "missing-metadata" | "profile-not-found" }
+
+export function billingLog(message: string, fields: Record<string, string | number | boolean | null | undefined> = {}) {
+  const safe: Record<string, string | number | boolean | null> = {}
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined) continue
+    if (typeof value === "string" && /(sk_|rk_|whsec_|eyJ)/.test(value)) continue
+    safe[key] = value
+  }
+  console.info(`[billing] ${message}`, safe)
+}
+
+async function profileById(kind: BillingKind, id: string) {
+  const admin = createAdminClient()
+  const result = await admin.from(tables[kind]).select("id, stripe_subscription_id").eq("id", id).maybeSingle()
+  if (result.error) throw result.error
+  if (!result.data) return null
+  return { kind, id: result.data.id, stripe_subscription_id: result.data.stripe_subscription_id }
+}
+
 async function findSubscriptionTarget(
   subscription: Stripe.Subscription,
-  fallback?: { kind?: string | null; profileId?: string | null }
+  fallback?: BillingSyncHint
 ): Promise<SubscriptionTarget | null> {
-  const admin = createAdminClient()
-  const rawKind = subscription.metadata.kind || fallback?.kind || ""
+  const rawKind = subscription.metadata?.kind || fallback?.kind || ""
   const kind = isBillingKind(rawKind) ? rawKind : null
-  const profileId = subscription.metadata.profile_id || fallback?.profileId || ""
-  if (kind && isUuid(profileId)) {
-    const { data } = await admin.from(tables[kind]).select("id, stripe_subscription_id").eq("id", profileId).maybeSingle()
-    if (data) return { kind, id: data.id, stripe_subscription_id: data.stripe_subscription_id }
+  const profileId = subscription.metadata?.profile_id || fallback?.profileId || ""
+  const hasMetadata = Boolean(subscription.metadata?.kind && subscription.metadata?.profile_id)
+  if (!hasMetadata) {
+    billingLog("subscription metadata missing", {
+      eventType: fallback?.eventType ?? null,
+      eventId: fallback?.eventId ?? null,
+      subscriptionId: subscription.id,
+      fallbackKind: kind,
+      fallbackProfile: isUuid(profileId),
+    })
   }
 
-  const customer = customerIdOf(subscription.customer)
+  if (kind && isUuid(profileId)) {
+    const found = await profileById(kind, profileId)
+    if (found) return found
+  }
+
+  if (isUuid(profileId)) {
+    for (const candidate of ["doctor", "facility"] as const) {
+      const found = await profileById(candidate, profileId)
+      if (found) return found
+    }
+  }
+
+  const admin = createAdminClient()
   for (const candidate of ["doctor", "facility"] as const) {
     const bySubscription = await admin
       .from(tables[candidate])
       .select("id, stripe_subscription_id")
       .eq("stripe_subscription_id", subscription.id)
       .maybeSingle()
+    if (bySubscription.error) throw bySubscription.error
     if (bySubscription.data) {
       return { kind: candidate, id: bySubscription.data.id, stripe_subscription_id: bySubscription.data.stripe_subscription_id }
     }
   }
+
+  const customer = customerIdOf(subscription.customer)
   if (!customer) return null
   for (const candidate of ["doctor", "facility"] as const) {
     const byCustomer = await admin
@@ -182,6 +231,7 @@ async function findSubscriptionTarget(
       .select("id, stripe_subscription_id")
       .eq("stripe_customer_id", customer)
       .maybeSingle()
+    if (byCustomer.error) throw byCustomer.error
     if (byCustomer.data) {
       return { kind: candidate, id: byCustomer.data.id, stripe_subscription_id: byCustomer.data.stripe_subscription_id }
     }
@@ -191,17 +241,35 @@ async function findSubscriptionTarget(
 
 export async function syncStripeSubscription(
   subscription: Stripe.Subscription,
-  fallback?: { kind?: string | null; profileId?: string | null }
-) {
+  fallback?: BillingSyncHint
+): Promise<BillingSyncResult> {
   const target = await findSubscriptionTarget(subscription, fallback)
-  if (!target) return false
+  if (!target) {
+    const profileId = subscription.metadata?.profile_id || fallback?.profileId || ""
+    const reason = isUuid(profileId) || subscription.metadata?.kind ? "profile-not-found" : "missing-metadata"
+    billingLog("profile not updated", {
+      eventType: fallback?.eventType ?? null,
+      eventId: fallback?.eventId ?? null,
+      subscriptionId: subscription.id,
+      reason,
+      status: subscription.status,
+    })
+    return { updated: false, reason }
+  }
   if (target.stripe_subscription_id && target.stripe_subscription_id !== subscription.id && !isPremiumStatus(subscription.status)) {
-    return true
+    billingLog("kept existing premium subscription", {
+      eventType: fallback?.eventType ?? null,
+      kind: target.kind,
+      profileId: target.id,
+      status: subscription.status,
+    })
+    return { updated: true, kind: target.kind, profileId: target.id, status: subscription.status }
   }
 
   const status = knownSubscriptionStatus(subscription.status)
   if (!status) throw new Error(`Непознат статус на абонамент: ${subscription.status}`)
   const active = isPremiumStatus(status)
+  const periodEnd = subscriptionPeriodEnd(subscription)
   const admin = createAdminClient()
   const { data, error } = await admin
     .from(tables[target.kind])
@@ -209,16 +277,43 @@ export async function syncStripeSubscription(
       stripe_customer_id: customerIdOf(subscription.customer),
       stripe_subscription_id: subscription.id,
       subscription_status: status,
-      current_period_end: subscriptionPeriodEnd(subscription),
+      current_period_end: periodEnd,
       plan: active ? "premium" : "free",
       is_premium: active,
     })
     .eq("id", target.id)
     .select("slug")
     .maybeSingle()
-  if (error) throw error
-  if (data?.slug) revalidatePath(`/${data.slug}`)
+  if (error) {
+    billingLog("profile update failed", {
+      eventType: fallback?.eventType ?? null,
+      kind: target.kind,
+      profileId: target.id,
+      message: error.message,
+    })
+    throw error
+  }
+  if (!data) {
+    billingLog("profile update matched no row", {
+      eventType: fallback?.eventType ?? null,
+      kind: target.kind,
+      profileId: target.id,
+    })
+    return { updated: false, reason: "profile-not-found" }
+  }
+  billingLog("profile updated", {
+    eventType: fallback?.eventType ?? null,
+    eventId: fallback?.eventId ?? null,
+    kind: target.kind,
+    profileId: target.id,
+    status,
+    premium: active,
+    hasPeriodEnd: Boolean(periodEnd),
+  })
+  if (data.slug) revalidatePath(`/${data.slug}`)
   revalidatePath("/dashboard")
+  revalidatePath("/dashboard/settings")
   revalidatePath(`/dashboard/${target.kind}/${target.id}`)
-  return true
+  revalidatePath(`/dashboard/${target.kind}/${target.id}/premium`)
+  return { updated: true, kind: target.kind, profileId: target.id, status }
 }

@@ -30,7 +30,9 @@ export async function premiumPriceId() {
 }
 
 export function subscriptionPeriodEnd(subscription: Stripe.Subscription) {
-  const unix = subscription.items.data[0]?.current_period_end
+  const itemEnd = subscription.items?.data?.[0]?.current_period_end
+  const legacyEnd = "current_period_end" in subscription ? (subscription as { current_period_end?: number | null }).current_period_end : null
+  const unix = itemEnd || legacyEnd
   if (!unix) return null
   return new Date(unix * 1000).toISOString()
 }
