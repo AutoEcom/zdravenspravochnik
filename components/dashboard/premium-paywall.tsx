@@ -16,7 +16,7 @@ export function PremiumPaywall({ href }: { href: string }) {
         <div className="grid gap-1">
           <h2 className="text-lg font-semibold">Premium</h2>
           <p className="text-sm text-muted-foreground">
-            Снимките, галерията, услугите и статистиката са в отделно табло. Безплатният редактор остава за контакти и описание.
+            Снимките, галерията, услугите и статистиката са в Premium таблото. Безплатният редактор остава за контакти и описание.
           </p>
         </div>
       </div>

@@ -52,7 +52,7 @@ export default async function PremiumDashboardPage({
 
   if (loaded.error) {
     return (
-      <AccountShell role={role} eyebrow="Premium" title="Табло">
+      <AccountShell role={role} eyebrow="Premium" title="Табло" nav={false}>
         <GlassCard variant="panel">{friendlyDbError(loaded.error)}</GlassCard>
       </AccountShell>
     )
@@ -78,7 +78,7 @@ export default async function PremiumDashboardPage({
   const description = "bio" in loaded.data ? loaded.data.bio ?? "" : "description" in loaded.data ? loaded.data.description ?? "" : ""
 
   return (
-    <AccountShell role={role} eyebrow="Premium" title={name} wide>
+    <AccountShell role={role} eyebrow="Premium" title={name} wide nav={false}>
       <div className="mb-6 grid gap-3">
         <GlassCard variant="panel" className="flex flex-col gap-3 border-success/30! bg-success/10 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid gap-2">
@@ -89,7 +89,7 @@ export default async function PremiumDashboardPage({
               </p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Тук редактирате публичния профил, снимките и данните за абонамента.
+              Редактирайте публичния профил и снимките. Абонаментът се управлява от панела Premium.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">

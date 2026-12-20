@@ -22,7 +22,7 @@ export function ClaimedProfileList({ profiles }: { profiles: ClaimedProfile[] })
                   </div>
                   <h2 className="mt-1 text-lg font-semibold">{profile.name}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {premium ? "Premium профил. Редакцията е в отделното табло." : "Потвърден профил. Можете да редактирате данните или да включите Premium."}
+                    {premium ? "Снимките, услугите и статистиката се редактират в Premium таблото." : "Профилът е потвърден. Редактирайте данните или включете Premium."}
                   </p>
                 </div>
               </div>

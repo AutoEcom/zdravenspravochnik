@@ -26,13 +26,13 @@ export default async function MyProfilesPage() {
   const loaded = await loadClaimedProfiles(user.id)
 
   return (
-    <AccountShell role={role} eyebrow="Акаунт" title="Моите профили">
+    <AccountShell role={role} eyebrow="Акаунт" title="Моите профили" nav={false}>
       {loaded.error ? (
         <GlassCard variant="panel">{friendlyDbError({ message: loaded.error })}</GlassCard>
       ) : loaded.profiles.length === 0 ? (
         <GlassCard variant="panel" className="grid gap-3">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Тук се показват само профилите, които сте заявили. Ако записът вече е в справочника, заявете го. Ако го няма, добавете нов.
+            Тук са профилите, които управлявате. Ако записът вече е в справочника, заявете го. Ако го няма, добавете нов.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link href="/add" className={buttonVariants({ className: "w-full sm:w-auto" })}>

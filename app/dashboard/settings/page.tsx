@@ -25,20 +25,20 @@ export default async function DashboardSettingsPage() {
   const billing = await loadAccountBilling(user.id)
 
   return (
-    <AccountShell role={role} eyebrow="Акаунт" title="Настройки">
+    <AccountShell role={role} eyebrow="Акаунт" title="Настройки" nav={false}>
       <div className="grid gap-4">
         <GlassCard variant="panel" className="grid gap-2">
           <h2 className="text-lg font-semibold">Акаунт</h2>
           {profile?.email ? <p className="text-sm font-medium">{profile.email}</p> : null}
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Имейлът идва от входа. Смяна на име и парола още не се записва от тази страница.
+            Това е имейлът за вход. Име и парола засега не се променят от тази страница.
           </p>
         </GlassCard>
 
         <section className="grid gap-3" aria-labelledby="billing-heading">
           <div>
             <h2 id="billing-heading" className="text-lg font-semibold">Абонамент</h2>
-            <p className="mt-1 text-sm text-muted-foreground">План, плащане и портал за карта, фактури и прекратяване.</p>
+            <p className="mt-1 text-sm text-muted-foreground">План, плащане и портал на Stripe за карта, фактури и прекратяване.</p>
           </div>
           {"error" in billing ? (
             <GlassCard variant="panel">
@@ -46,7 +46,7 @@ export default async function DashboardSettingsPage() {
             </GlassCard>
           ) : billing.bills.length === 0 ? (
             <GlassCard variant="panel" className="grid gap-3">
-              <p className="text-sm text-muted-foreground">Няма заявен профил, към който да има абонамент.</p>
+              <p className="text-sm text-muted-foreground">Няма заявен профил, към който да се води абонамент.</p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Link href="/add" className={buttonVariants({ className: "w-full sm:w-auto" })}>Добави профил</Link>
                 <Link href="/claim" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>Заяви профил</Link>

@@ -30,13 +30,13 @@ export default async function DashboardPage() {
   const freeCount = loaded.profiles.length - premiumCount
 
   return (
-    <AccountShell role={role} eyebrow="Табло" title={name ? `Здравейте, ${name}` : "Табло"}>
+    <AccountShell role={role} eyebrow="Табло" title={name ? `Здравейте, ${name}` : "Табло"} nav={false}>
       {loaded.error ? (
         <GlassCard variant="panel">{friendlyDbError({ message: loaded.error })}</GlassCard>
       ) : loaded.profiles.length === 0 ? (
         <GlassCard variant="panel" className="grid gap-4">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Все още нямате заявен профил. Ако лекарят или заведението вече е в справочника, заявете го с имейла от обявата. Ако го няма, добавете нов запис.
+            Нямате заявен профил. Ако лекарят или заведението вече е в справочника, заявете го с имейла от публичната страница. Ако го няма, добавете нов запис.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link href="/add" className={buttonVariants({ className: "w-full sm:w-auto" })}>
@@ -59,7 +59,7 @@ export default async function DashboardPage() {
               <p className="text-2xl font-semibold tabular-nums">{premiumCount}</p>
             </GlassCard>
             <GlassCard variant="panel" className="grid gap-1">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Без Premium</p>
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Безплатни</p>
               <p className="text-2xl font-semibold tabular-nums">{freeCount}</p>
             </GlassCard>
           </div>
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
                       </div>
                       <h2 className="mt-1 text-lg font-semibold">{item.name}</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {premium ? "Активен Premium. Отворете таблото за снимка, статистика и абонамент." : "Потвърден профил. Редактирайте данните или включете Premium."}
+                        {premium ? "Premium е активен. В таблото са снимката, статистиката и абонаментът." : "Профилът е потвърден. Редактирайте данните или включете Premium."}
                       </p>
                     </div>
                     <div className="grid gap-2 sm:flex">

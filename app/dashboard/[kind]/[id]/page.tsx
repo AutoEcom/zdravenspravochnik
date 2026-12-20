@@ -23,7 +23,7 @@ function EditorGate({ kind, id, open }: { kind: "doctor" | "facility"; id: strin
   if (open) {
     return (
       <GlassCard variant="panel" className="grid gap-3">
-        <p className="text-sm text-muted-foreground">Снимките, галерията и статистиката са в Premium таблото.</p>
+        <p className="text-sm text-muted-foreground">Снимките, галерията и статистиката се редактират в Premium таблото.</p>
         <Link href={`/dashboard/${kind}/${id}/premium`} className={buttonVariants({ className: "w-full sm:w-auto" })}>
           Отвори Premium таблото
         </Link>
@@ -51,7 +51,7 @@ export default async function EditClaimedProfilePage({
     const { data, error } = await supabase.from("doctors").select("*").eq("id", id).eq("claimed_by", user.id).maybeSingle()
     if (error) {
       return (
-        <AccountShell role={role} eyebrow="Табло" title="Редакция">
+        <AccountShell role={role} eyebrow="Табло" title="Редакция" nav={false}>
           <GlassCard variant="panel">{friendlyDbError(error)}</GlassCard>
         </AccountShell>
       )
@@ -61,7 +61,7 @@ export default async function EditClaimedProfilePage({
       redirect(`/dashboard/doctor/${data.id}/premium`)
     }
     return (
-      <AccountShell role={role} eyebrow="Табло" title="Редакция на лекар">
+      <AccountShell role={role} eyebrow="Табло" title="Редакция на лекар" nav={false}>
         <div className="grid gap-4">
         <EditorGate kind="doctor" id={data.id} open={premiumDashboardOpen(data.is_premium, data.subscription_status)} />
         <ProfileEditor
@@ -87,7 +87,7 @@ export default async function EditClaimedProfilePage({
   const { data, error } = await supabase.from("facilities").select("*").eq("id", id).eq("claimed_by", user.id).maybeSingle()
   if (error) {
     return (
-      <AccountShell role={role} eyebrow="Табло" title="Редакция">
+      <AccountShell role={role} eyebrow="Табло" title="Редакция" nav={false}>
         <GlassCard variant="panel">{friendlyDbError(error)}</GlassCard>
       </AccountShell>
     )
@@ -98,7 +98,7 @@ export default async function EditClaimedProfilePage({
   }
 
   return (
-    <AccountShell role={role} eyebrow="Табло" title="Редакция на заведение">
+    <AccountShell role={role} eyebrow="Табло" title="Редакция на заведение" nav={false}>
       <div className="grid gap-4">
       <EditorGate kind="facility" id={data.id} open={premiumDashboardOpen(data.is_premium, data.subscription_status)} />
       <ProfileEditor
