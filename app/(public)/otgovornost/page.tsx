@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { LegalDocument } from "@/components/legal/legal-document"
 import { operator } from "@/lib/operator"
 import { createPageMetadata } from "@/components/seo/page-meta"
@@ -11,7 +13,7 @@ export const metadata = createPageMetadata({
 
 export default function DisclaimerPage() {
   return (
-    <LegalDocument title="Медицински отказ от отговорност" updated="28 октомври 2026">
+    <LegalDocument title="Медицински отказ от отговорност" updated="20 декември 2026">
       <section className="flex flex-col gap-3">
         <h2>1. Справочник, не медицинска услуга</h2>
         <p>
@@ -49,7 +51,15 @@ export default function DisclaimerPage() {
         </p>
       </section>
       <section className="flex flex-col gap-3">
-        <h2>6. Контакт</h2>
+        <h2>6. Платени Premium услуги</h2>
+        <p>
+          Платените Premium услуги се уреждат от условията за абонамент в{" "}
+          <Link href="/obshti-usloviya">Общите условия</Link>. Този отказ от отговорност остава в сила и за
+          Premium профилите: информацията в справочника не е медицинска услуга.
+        </p>
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2>7. Контакт</h2>
         <p>
           {operator.name}, {operator.address}. Имейл: <a href={`mailto:${operator.email}`}>{operator.email}</a>.
         </p>
