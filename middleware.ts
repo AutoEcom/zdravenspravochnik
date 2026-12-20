@@ -12,6 +12,7 @@ export const config = {
     "/admin/:path*",
     "/dashboard",
     "/dashboard/:path*",
+    "/myprofiles",
     "/claim",
     "/claim/:path*",
     "/login",

@@ -6,6 +6,8 @@ import { ArticleDocument, articlePageMetadata } from "@/components/articles/arti
 import { DoctorProfile } from "@/components/doctors/doctor-profile"
 import { FacilityProfile } from "@/components/facilities/facility-profile"
 import { createPageMetadata } from "@/components/seo/page-meta"
+import { editorHref } from "@/lib/account/claimed-profiles"
+import { getSessionProfile } from "@/lib/auth/session"
 import { cleanDisplayName } from "@/lib/content/display-name"
 import { getSearchOptions } from "@/lib/content/catalog"
 import { displayName, presentDoctor, presentFacility } from "@/lib/content/present"
@@ -124,6 +126,13 @@ export default async function PublicSlugPage({
   if (match.kind === "article") return <ArticleDocument article={match.article} />
 
   const { specialties, cities } = await getSearchOptions()
+  const editHref = await ownerEditHref(
+    match.kind === "doctor" ? match.doctor.claimed_by : match.facility.claimed_by,
+    match.kind,
+    match.kind === "doctor" ? match.doctor.id : match.facility.id,
+    match.kind === "doctor" ? match.doctor.is_premium : match.facility.is_premium,
+    match.kind === "doctor" ? match.doctor.subscription_status : match.facility.subscription_status,
+  )
 
   if (match.kind === "doctor") {
     const city = match.doctor.cities[0]
@@ -137,6 +146,7 @@ export default async function PublicSlugPage({
         specialties={specialties}
         cities={cities}
         related={related.map((doctor) => presentDoctor(doctor, specialties, cities))}
+        editHref={editHref}
       />
     )
   }
@@ -152,6 +162,20 @@ export default async function PublicSlugPage({
       specialties={specialties}
       cities={cities}
       related={related.map((facility) => presentFacility(facility, specialties, cities))}
+      editHref={editHref}
     />
   )
+}
+
+async function ownerEditHref(
+  claimedBy: string | null,
+  kind: "doctor" | "facility",
+  id: string,
+  isPremium: boolean,
+  subscriptionStatus: string | null,
+) {
+  if (!claimedBy) return undefined
+  const { user } = await getSessionProfile()
+  if (!user || user.id !== claimedBy) return undefined
+  return editorHref(kind, id, isPremium, subscriptionStatus)
 }

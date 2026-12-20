@@ -52,7 +52,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const userId = typeof data?.claims.sub === "string" ? data.claims.sub : null
   const path = request.nextUrl.pathname
-  const isDashboard = path === "/dashboard" || path.startsWith("/dashboard/")
+  const isDashboard = path === "/dashboard" || path.startsWith("/dashboard/") || path === "/myprofiles"
   const isAdmin = path === "/admin" || path.startsWith("/admin/")
   const isClaim = path === "/claim" || path.startsWith("/claim/")
   const isLogin = path === "/login"

@@ -10,6 +10,7 @@ import { PlaceCard } from "@/components/profiles/place-card"
 import { ProfileAside } from "@/components/profiles/profile-aside"
 import { ProfileActions } from "@/components/profiles/profile-actions"
 import { hasProfileText, ProfileDescription } from "@/components/profiles/rich-text"
+import { OwnerEditLink } from "@/components/profiles/owner-edit-link"
 import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
 import { ProfileGallery } from "@/components/profiles/profile-gallery"
 import { ProfileServices } from "@/components/profiles/profile-services"
@@ -42,11 +43,13 @@ export function FacilityProfile({
   specialties,
   cities,
   related,
+  editHref,
 }: {
   facility: Facility
   specialties: readonly NamedSlug[]
   cities: readonly NamedSlug[]
   related: FacilitySummary[]
+  editHref?: string
 }) {
   const name = cleanDisplayName(facility.name)
   const phone = facility.phone?.trim() ?? ""
@@ -104,7 +107,10 @@ export function FacilityProfile({
             {facility.accepts_children ? <Badge variant="success">Деца</Badge> : null}
             {facility.online_consultation ? <Badge variant="outline">Онлайн</Badge> : null}
           </div>
-          <h1>{name}</h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="min-w-0 flex-1">{name}</h1>
+            {editHref ? <OwnerEditLink href={editHref} /> : null}
+          </div>
           <p className="text-muted-foreground">{cityNames.join(", ") || "България"}</p>
           <ViewCount type="facility" id={facility.id} count={facility.view_count ?? 0} />
           {facility.review_count > 0 ? (

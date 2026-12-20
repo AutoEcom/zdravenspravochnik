@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import type { User } from "@supabase/supabase-js"
+import { IdCard, LayoutDashboard, LogOut, Plus, Settings, Shield } from "lucide-react"
 
 import { AuthDialogButton } from "@/components/auth/auth-dialog-button"
 import { isUserRole } from "@/lib/auth/roles"
@@ -25,7 +26,6 @@ type SessionView =
       role: UserRole
       label: string
       initials: string
-      hasClaims: boolean
     }
 
 const itemClass = "min-h-11 rounded-xl px-3 text-sm"
@@ -61,15 +61,6 @@ export function HeaderAuth() {
         .maybeSingle()
 
       const role = isUserRole(profile?.role) ? profile.role : "patient"
-      let hasClaims = false
-      if (role === "doctor" || role === "facility_admin") {
-        const [doctors, facilities] = await Promise.all([
-          supabase.from("doctors").select("id", { count: "exact", head: true }).eq("claimed_by", user.id),
-          supabase.from("facilities").select("id", { count: "exact", head: true }).eq("claimed_by", user.id),
-        ])
-        hasClaims = (doctors.count ?? 0) + (facilities.count ?? 0) > 0
-      }
-
       if (!active) return
       const name = profile?.full_name?.trim() || metadataName.trim()
       const email = profile?.email || user.email || ""
@@ -78,7 +69,6 @@ export function HeaderAuth() {
         role,
         label: name || email,
         initials: initialsFrom(name, email),
-        hasClaims,
       })
     }
 
@@ -143,31 +133,30 @@ export function HeaderAuth() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} render={<Link href="/dashboard" />}>
+          <LayoutDashboard className="size-4" aria-hidden />
           Табло
         </DropdownMenuItem>
-        <DropdownMenuItem className={itemClass} render={<Link href="/claim" />}>
-          Заяви профил
+        <DropdownMenuItem className={itemClass} render={<Link href="/myprofiles" />}>
+          <IdCard className="size-4" aria-hidden />
+          Моите профили
         </DropdownMenuItem>
-        {session.role === "doctor" || session.role === "facility_admin" ? (
-          session.hasClaims ? (
-            <DropdownMenuItem className={itemClass} render={<Link href="/dashboard" />}>
-              Моите профили
-            </DropdownMenuItem>
-          ) : null
-        ) : null}
-        {session.role === "admin" ? (
-          <DropdownMenuItem className={itemClass} render={<Link href="/admin" />}>
-            Админ
-          </DropdownMenuItem>
-        ) : null}
         <DropdownMenuItem className={itemClass} render={<Link href="/dashboard/settings" />}>
+          <Settings className="size-4" aria-hidden />
           Настройки на акаунта
         </DropdownMenuItem>
         <DropdownMenuItem className={itemClass} render={<Link href="/add" />}>
+          <Plus className="size-4" aria-hidden />
           Добави профил
         </DropdownMenuItem>
+        {session.role === "admin" ? (
+          <DropdownMenuItem className={itemClass} render={<Link href="/admin" />}>
+            <Shield className="size-4" aria-hidden />
+            Админ
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} onClick={signOut}>
+          <LogOut className="size-4" aria-hidden />
           Изход
         </DropdownMenuItem>
       </DropdownMenuContent>

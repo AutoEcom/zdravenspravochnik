@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
@@ -57,19 +58,29 @@ export default async function PremiumPage({
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:py-14">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-sm font-medium text-primary">Здравен справочник</p>
-          <h1 className="mt-3 text-3xl tracking-tight sm:text-4xl">Профилът ви, без чужди реклами</h1>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Premium е годишен план за лекар или лечебно заведение, което вече е заявило профила си. Страницата остава в справочника, но се показва по-чисто и по-напред.
-          </p>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
+        <div className="grid gap-6">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-primary">Здравен справочник</p>
+            <h1 className="mt-3 text-3xl tracking-tight sm:text-4xl">Профилът ви, без чужди реклами</h1>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Premium е годишен план за лекар или лечебно заведение, което вече е заявило профила си. Страницата остава в справочника, но се показва по-чисто и по-напред.
+            </p>
+          </div>
+          <GlassCard variant="strong" className="grid max-w-xs gap-1">
+            <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} €</p>
+            <p className="text-sm text-muted-foreground">годишно за един профил</p>
+            <p className="mt-2 text-sm">Плащане и фактури през Stripe.</p>
+          </GlassCard>
         </div>
-        <GlassCard variant="strong" className="grid gap-1">
-          <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} €</p>
-          <p className="text-sm text-muted-foreground">годишно за един профил</p>
-          <p className="mt-2 text-sm">Плащане и фактури през Stripe.</p>
-        </GlassCard>
+        <Image
+          src="/premium-offer.webp"
+          alt="Premium абонамент за специалисти в Здравен справочник"
+          width={720}
+          height={720}
+          className="mx-auto w-full max-w-72 rounded-3xl"
+          priority
+        />
       </div>
 
       {!user ? (

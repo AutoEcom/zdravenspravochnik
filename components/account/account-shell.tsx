@@ -33,6 +33,9 @@ export function AccountShell({
             <Link href="/dashboard" className={linkClass}>
               Табло
             </Link>
+            <Link href="/myprofiles" className={linkClass}>
+              Моите профили
+            </Link>
             <Link href="/dashboard/settings" className={linkClass}>
               Настройки
             </Link>

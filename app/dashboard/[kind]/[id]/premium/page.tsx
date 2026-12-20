@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { PremiumEditor } from "@/components/dashboard/premium-editor"
 import { PremiumPanel } from "@/components/dashboard/premium-panel"
 import { AccountShell } from "@/components/account/account-shell"
+import { PremiumBadge } from "@/components/profiles/premium-badge"
 import { buttonVariants } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 import { isUserRole } from "@/lib/auth/roles"
@@ -78,13 +79,31 @@ export default async function PremiumDashboardPage({
 
   return (
     <AccountShell role={role} eyebrow="Premium" title={name} wide>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="order-2 grid gap-4 lg:order-1">
+      <div className="mb-6 grid gap-3">
+        <GlassCard variant="panel" className="flex flex-col gap-3 border-success/30! bg-success/10 sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <PremiumBadge />
+              <p className="text-sm font-medium">
+                {loaded.data.subscription_status ? subscriptionStatusLabel(loaded.data.subscription_status) : "Premium е включен"}
+              </p>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Тук редактирате публичния профил, снимките и данните за абонамента.
+            </p>
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link href={`/${loaded.data.slug}`} className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
               Публичен профил
             </Link>
+            <Link href="/myprofiles" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+              Моите профили
+            </Link>
           </div>
+        </GlassCard>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="order-2 grid gap-4 lg:order-1">
 
           <PremiumEditor
             kind={kind}

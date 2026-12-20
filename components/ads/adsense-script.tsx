@@ -15,6 +15,7 @@ const blockedPrefixes = [
   "/za-nas",
   "/claim",
   "/dashboard",
+  "/myprofiles",
   "/admin",
   "/obshti-usloviya",
   "/politika-za-poveritelnost",

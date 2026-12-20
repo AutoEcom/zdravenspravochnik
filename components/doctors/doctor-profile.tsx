@@ -10,6 +10,7 @@ import { PlaceCard } from "@/components/profiles/place-card"
 import { ProfileAside } from "@/components/profiles/profile-aside"
 import { ProfileActions } from "@/components/profiles/profile-actions"
 import { hasProfileText, ProfileDescription } from "@/components/profiles/rich-text"
+import { OwnerEditLink } from "@/components/profiles/owner-edit-link"
 import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
 import { ProfileGallery } from "@/components/profiles/profile-gallery"
 import { ProfileServices } from "@/components/profiles/profile-services"
@@ -41,11 +42,13 @@ export function DoctorProfile({
   specialties,
   cities,
   related,
+  editHref,
 }: {
   doctor: Doctor
   specialties: readonly NamedSlug[]
   cities: readonly NamedSlug[]
   related: DoctorSummary[]
+  editHref?: string
 }) {
   const name = displayName(doctor.title, doctor.full_name)
   const phone = doctor.phone?.trim() ?? ""
@@ -103,7 +106,10 @@ export function DoctorProfile({
             {doctor.accepts_children ? <Badge variant="success">Деца</Badge> : null}
             {doctor.online_consultation ? <Badge variant="outline">Онлайн</Badge> : null}
           </div>
-          <h1>{name}</h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="min-w-0 flex-1">{name}</h1>
+            {editHref ? <OwnerEditLink href={editHref} /> : null}
+          </div>
           <p className="text-muted-foreground">{cityNames.join(", ") || "България"}</p>
           <ViewCount type="doctor" id={doctor.id} count={doctor.view_count ?? 0} />
           {doctor.review_count > 0 ? (
