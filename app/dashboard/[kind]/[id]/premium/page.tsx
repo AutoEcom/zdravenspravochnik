@@ -132,7 +132,7 @@ export default async function PremiumDashboardPage({
               <p className="text-sm font-medium">Онлайн консултации</p>
               <p className="text-xs text-muted-foreground">Записване на час онлайн ще бъде тук.</p>
             </div>
-            <button type="button" disabled title="Скоро ще може да се записва онлайн консултация от профила." className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white/50 px-3 text-sm text-muted-foreground">
+            <button type="button" disabled className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white/50 px-3 text-sm text-muted-foreground">
               Отвори
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Скоро</span>
             </button>
@@ -154,15 +154,15 @@ export default async function PremiumDashboardPage({
           />
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <GlassCard variant="panel" className="grid gap-1" title="Брои се зареждане на страницата, не кликване вътре в нея.">
+            <GlassCard variant="panel" className="grid gap-1">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">30 дни</p>
               <p className="text-2xl font-semibold tabular-nums">{last30 === null ? "—" : formatCount(last30)}</p>
-              <p className="text-xs text-muted-foreground">зареждания на профила</p>
+              <p className="text-xs text-muted-foreground">отваряния на профила</p>
             </GlassCard>
-            <GlassCard variant="panel" className="grid gap-1" title="Общият брой е от всички зареждания досега.">
+            <GlassCard variant="panel" className="grid gap-1">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Общо</p>
               <p className="text-2xl font-semibold tabular-nums">{formatCount(loaded.data.view_count ?? 0)}</p>
-              <p className="text-xs text-muted-foreground">от пускането на профила</p>
+              <p className="text-xs text-muted-foreground">от публикуването на профила</p>
             </GlassCard>
           </div>
         </div>

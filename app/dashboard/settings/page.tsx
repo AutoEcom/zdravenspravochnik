@@ -38,7 +38,7 @@ export default async function DashboardSettingsPage() {
         <section className="grid gap-3" aria-labelledby="billing-heading">
           <div>
             <h2 id="billing-heading" className="text-lg font-semibold">Абонамент</h2>
-            <p className="mt-1 text-sm text-muted-foreground">План, плащане и портал на Stripe за карта, фактури и прекратяване.</p>
+            <p className="mt-1 text-sm text-muted-foreground">План, плащане и управление на карта, фактури и прекратяване.</p>
           </div>
           {"error" in billing ? (
             <GlassCard variant="panel">
@@ -78,7 +78,7 @@ export default async function DashboardSettingsPage() {
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">{bill.period ? bill.periodCaption : "Период"}</dt>
-                    <dd className="mt-1 text-sm font-medium">{bill.period ?? "Няма дата от Stripe"}</dd>
+                    <dd className="mt-1 text-sm font-medium">{bill.period ?? "Няма дата"}</dd>
                   </div>
                 </dl>
                 {bill.note ? <p className="text-sm text-muted-foreground">{bill.note}</p> : null}

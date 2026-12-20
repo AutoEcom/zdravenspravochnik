@@ -138,12 +138,12 @@ export function ClaimForm({
 
         <form onSubmit={onSearch} className="grid gap-3">
           <div className="grid gap-2">
-            <Label htmlFor="claim-query">Име или slug</Label>
+            <Label htmlFor="claim-query">Име</Label>
             <Input
               id="claim-query"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={targetType === "doctor" ? "Миленова или nevrolog-sofia" : "София Център или dkc-sofia"}
+              placeholder={targetType === "doctor" ? "Име на лекаря" : "Име на заведението"}
             />
           </div>
           <Button type="submit" variant="outline" disabled={searching}>
@@ -168,7 +168,7 @@ export function ClaimForm({
                 >
                   <span className="block font-medium">{hit.name}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">
-                    {hit.meta} · {hit.slug}
+                    {hit.meta}
                     {hit.claimed ? " · вече е потвърден" : ""}
                   </span>
                 </button>

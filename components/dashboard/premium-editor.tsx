@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useActionState } from "react"
-import { Camera, CircleHelp } from "lucide-react"
+import { Camera, ImagePlus } from "lucide-react"
 import { toast } from "sonner"
 
 import { addGalleryPhoto, removeGalleryPhoto, savePremiumProfile, uploadProfilePhoto } from "@/app/dashboard/premium-actions"
@@ -26,13 +26,8 @@ const days: { key: keyof WorkingHours; label: string }[] = [
 const fieldClass =
   "w-full rounded-2xl border border-slate-200/80 bg-white/70 px-3.5 py-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
 
-function Hint({ text }: { text: string }) {
-  return (
-    <span title={text} className="inline-flex cursor-help text-muted-foreground">
-      <CircleHelp className="size-3.5" aria-hidden />
-      <span className="sr-only">{text}</span>
-    </span>
-  )
+function Helper({ text }: { text: string }) {
+  return <p className="text-xs leading-relaxed text-muted-foreground">{text}</p>
 }
 
 export function PremiumEditor({
@@ -86,6 +81,8 @@ export function PremiumEditor({
   const [picked, setPicked] = useState(selectedSpecialties)
   const [specialtyQuery, setSpecialtyQuery] = useState("")
   const photoInput = useRef<HTMLInputElement>(null)
+  const galleryInput = useRef<HTMLInputElement>(null)
+  const [galleryName, setGalleryName] = useState("")
 
   useEffect(() => {
     const state = saveState ?? photoState ?? galleryState ?? removeState
@@ -138,7 +135,6 @@ export function PremiumEditor({
           <button
             type="button"
             className="absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full border border-white/80 bg-white text-primary shadow-md disabled:opacity-60"
-            title="Сменете снимката. JPEG, PNG или WebP, до 1 MB."
             aria-label="Сменете снимката"
             disabled={photoPending}
             onClick={() => photoInput.current?.click()}
@@ -160,7 +156,15 @@ export function PremiumEditor({
           <p className="text-xs font-medium text-primary">Преглед преди запис</p>
           <h2 className="truncate text-lg font-semibold">{name}</h2>
           <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{brief || "Краткото представяне ще се появи тук."}</p>
-          {photoPending ? <p className="mt-1 text-xs text-muted-foreground">Качване на снимката…</p> : null}
+          <button
+            type="button"
+            className="mt-3 inline-flex h-11 items-center justify-center rounded-xl border border-primary bg-primary/10 px-4 text-sm font-medium text-primary disabled:opacity-60"
+            disabled={photoPending}
+            onClick={() => photoInput.current?.click()}
+          >
+            {photoPending ? "Качване…" : "Сменете снимката"}
+          </button>
+          <Helper text="JPEG, PNG или WebP, до 1 MB." />
           {previewServices.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {previewServices.map((service) => (
@@ -172,9 +176,9 @@ export function PremiumEditor({
       </GlassCard>
 
       <GlassCard variant="panel" className="grid gap-3">
-        <div className="flex items-center gap-2">
+        <div className="grid gap-1">
           <h2 className="text-lg font-semibold">Галерия</h2>
-          <Hint text="До 6 допълнителни снимки под описанието. JPEG, PNG или WebP, до 1,5 MB." />
+          <Helper text="До 6 допълнителни снимки под описанието. JPEG, PNG или WebP, до 1,5 MB." />
         </div>
         {gallery.length > 0 ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -193,14 +197,19 @@ export function PremiumEditor({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">Все още няма допълнителни снимки.</p>
+          <p className="text-sm text-muted-foreground">Все още няма снимки в галерията.</p>
         )}
         <form
           action={galleryAction}
           className="grid gap-3"
           onSubmit={(event) => {
             const file = new FormData(event.currentTarget).get("photo")
-            if (file instanceof File && file.size > galleryPhotoMaxBytes) {
+            if (!(file instanceof File) || file.size === 0) {
+              event.preventDefault()
+              toast.error("Изберете снимка.")
+              return
+            }
+            if (file.size > galleryPhotoMaxBytes) {
               event.preventDefault()
               toast.error("Снимката за галерията трябва да е до 1,5 MB.")
             }
@@ -208,7 +217,24 @@ export function PremiumEditor({
         >
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={id} />
-          <Input name="photo" type="file" accept={imageAccept} />
+          <input
+            ref={galleryInput}
+            name="photo"
+            type="file"
+            accept={imageAccept}
+            className="sr-only"
+            onChange={(event) => setGalleryName(event.target.files?.[0]?.name ?? "")}
+          />
+          <button
+            type="button"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-4 text-sm font-medium text-foreground sm:w-auto"
+            disabled={galleryPending || gallery.length >= 6}
+            onClick={() => galleryInput.current?.click()}
+          >
+            <ImagePlus className="size-4" aria-hidden />
+            Изберете снимка
+          </button>
+          <p className="text-sm text-muted-foreground">{galleryName || "Няма избрана снимка"}</p>
           <Button type="submit" variant="outline" disabled={galleryPending || gallery.length >= 6} className="w-full sm:w-auto">
             {galleryPending ? "Качване…" : "Добави в галерията"}
           </Button>
@@ -221,24 +247,18 @@ export function PremiumEditor({
         <input type="hidden" name="id" value={id} />
         <GlassCard variant="panel" className="grid gap-4">
           <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="short_description">Кратко представяне</Label>
-              <Hint text="Екстрактът под името в профила и в картите в списъците. До 280 знака." />
-            </div>
+            <Label htmlFor="short_description">Кратко представяне</Label>
+            <Helper text="Показва се под името в профила и в списъците. До 280 знака." />
             <textarea id="short_description" name="short_description" maxLength={280} rows={3} value={brief} onChange={(event) => setBrief(event.target.value)} className={fieldClass} />
           </div>
           <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="description">{kind === "doctor" ? "Биография" : "Описание"}</Label>
-              <Hint text="Пълният текст в публичния профил. Отделен е от краткото представяне." />
-            </div>
+            <Label htmlFor="description">{kind === "doctor" ? "Биография" : "Описание"}</Label>
+            <Helper text="Пълният текст в публичния профил." />
             <textarea id="description" name="description" maxLength={5000} rows={8} defaultValue={description} className={fieldClass} />
           </div>
           <fieldset className="grid gap-3">
-            <div className="flex items-center gap-2">
-              <legend className="text-sm font-medium">Специалности</legend>
-              <Hint text="Само специалностите от справочника. Така профилът влиза в правилните категории и в търсенето." />
-            </div>
+            <legend className="text-sm font-medium">Специалности</legend>
+            <Helper text="Изберете специалностите от справочника. По тях профилът се намира в категориите и в търсенето." />
             {picked.map((slug) => (
               <input key={slug} type="hidden" name="specialties" value={slug} />
             ))}
@@ -268,24 +288,18 @@ export function PremiumEditor({
             </p>
           </fieldset>
           <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="meta_title">SEO заглавие</Label>
-              <Hint text="Заглавието в търсачките. Ако е празно, се ползва името на профила. Към него се добавя „| Здравен справочник“." />
-            </div>
+            <Label htmlFor="meta_title">Заглавие в търсачките</Label>
+            <Helper text="Ако полето е празно, се показва името на профила." />
             <Input id="meta_title" name="meta_title" maxLength={70} defaultValue={metaTitle} />
           </div>
           <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="meta_description">SEO описание</Label>
-              <Hint text="Текстът под заглавието в търсачките и в структурираните данни. До 160 знака." />
-            </div>
+            <Label htmlFor="meta_description">Описание в търсачките</Label>
+            <Helper text="Кратък текст под заглавието в резултатите. До 160 знака." />
             <textarea id="meta_description" name="meta_description" maxLength={160} rows={3} defaultValue={metaDescription} className={fieldClass} />
           </div>
           <div className="grid gap-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor="services">Услуги</Label>
-              <Hint text="По една услуга на ред. Най-много 12." />
-            </div>
+            <Label htmlFor="services">Услуги</Label>
+            <Helper text="По една услуга на ред. Най-много 12." />
             <textarea id="services" name="services" rows={5} value={serviceText} onChange={(event) => setServiceText(event.target.value)} className={fieldClass} placeholder={"Преглед\nЕхография"} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -320,10 +334,8 @@ export function PremiumEditor({
         </GlassCard>
 
         <GlassCard variant="panel">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Работно време</h2>
-            <Hint text="Празен ден не се показва. „Затворено“ скрива часовете за този ден." />
-          </div>
+          <h2 className="text-lg font-semibold">Работно време</h2>
+          <Helper text="Празен ден не се показва в профила. „Затворено“ скрива часовете за този ден." />
           <div className="mt-4 grid gap-3">
             {days.map((day) => {
               const schedule = hours[day.key]

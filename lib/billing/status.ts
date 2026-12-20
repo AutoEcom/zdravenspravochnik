@@ -54,7 +54,7 @@ export function periodCaption(status: string | null | undefined) {
 }
 
 export function subscriptionNotice(status: string | null | undefined, isPremium: boolean) {
-  if (status === "active" || status === "trialing") return "Планът е активен. Картата и фактурите се управляват в портала на Stripe."
+  if (status === "active" || status === "trialing") return "Планът е активен. Картата и фактурите се управляват от портала."
   if (status === "past_due") {
     return "Плащането не мина. Обновете картата от портала, за да запазите Premium."
   }

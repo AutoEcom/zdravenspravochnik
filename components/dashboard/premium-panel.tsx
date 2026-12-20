@@ -34,7 +34,7 @@ export function PremiumPanel({
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (notice === "success") toast.success("Плащането е прието. Статусът се обновява след потвърждение от Stripe.")
+    if (notice === "success") toast.success("Плащането е прието. Статусът се обновява след потвърждение.")
     if (notice === "cancel") toast.message("Плащането е прекъснато.")
   }, [notice])
 
@@ -89,13 +89,15 @@ export function PremiumPanel({
             variant="outline"
             className="w-full sm:w-auto"
             disabled={pending !== null}
-            title="Карта, фактури и прекратяване на абонамента."
             onClick={() => open("/api/stripe/portal", "portal")}
           >
             {pending === "portal" ? "Пренасочване…" : "Портал на Stripe"}
           </Button>
         ) : null}
       </div>
+      {hasCustomer ? (
+        <p className="text-xs text-muted-foreground">От портала се сменят картата и данните за фактура. Абонаментът също може да се прекрати.</p>
+      ) : null}
       {error ? <p className="text-sm text-danger-foreground">{error}</p> : null}
     </GlassCard>
   )

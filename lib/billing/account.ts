@@ -45,7 +45,7 @@ async function liveBill(row: OwnedRow, base: AccountBill): Promise<AccountBill> 
       note: !stripeConfigured() && paidProfile
         ? "Плащанията още не са включени."
         : row.is_premium && !row.stripe_subscription_id
-          ? "Premium е включен без абонамент в Stripe."
+          ? "Premium е включен без записан абонамент."
           : null,
     }
   }
@@ -69,7 +69,7 @@ async function liveBill(row: OwnedRow, base: AccountBill): Promise<AccountBill> 
       note: null,
     }
   } catch {
-    return { ...base, note: "Stripe не върна абонамента. Показани са последните записани данни." }
+    return { ...base, note: "Абонаментът не можа да се обнови. Показани са последните записани данни." }
   }
 }
 
@@ -88,7 +88,7 @@ export async function loadAccountBilling(userId: string): Promise<{ bills: Accou
       .order("name"),
   ])
   if (doctors.error || facilities.error) {
-    return { error: "Абонаментите не можаха да се заредят. Ако миграциите за Premium не са пуснати, пуснете 014, 015 и 016." }
+    return { error: "Абонаментът не можа да се зареди. Опитайте отново." }
   }
 
   const rows = [

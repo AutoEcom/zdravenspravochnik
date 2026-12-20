@@ -55,7 +55,7 @@ function cleanEmail(value: string | null) {
 function premiumDbMessage(error: { message?: string } | null, fallback: string) {
   const message = error?.message ?? ""
   if (/gallery|services|meta_title|meta_description|profile-media|profile_view_days|subscription_status|schema cache|bucket/i.test(message)) {
-    return "Базата още няма полетата или хранилището за Premium. Пуснете миграциите 014, 015 и 016 в Supabase."
+    return "Записът не можа да се направи. Опитайте отново."
   }
   return fallback
 }

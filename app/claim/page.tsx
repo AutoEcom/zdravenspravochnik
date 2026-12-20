@@ -50,7 +50,7 @@ export default async function ClaimPage({ searchParams }: ClaimPageProps) {
       title="Заявете лекар или заведение"
     >
       <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-        Търсете по име или slug. Имейлът, с който сте влезли, потвърждава профила веднага, ако съвпада с публикувания.
+        Търсете по име. Ако имейлът за вход съвпада с този в профила, потвърждението е веднага.
       </p>
       <ClaimForm initialType={targetType} initialQuery={slug} initialHit={initial} />
     </AccountShell>

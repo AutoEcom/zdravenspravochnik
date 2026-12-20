@@ -32,9 +32,10 @@ export function PortalButton({ kind, id }: { kind: "doctor" | "facility"; id: st
 
   return (
     <div className="grid gap-2">
-      <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={pending} title="Карта, фактури и прекратяване на абонамента." onClick={open}>
+      <Button type="button" variant="outline" className="w-full sm:w-auto" disabled={pending} onClick={open}>
         {pending ? "Пренасочване…" : "Портал на Stripe"}
       </Button>
+      <p className="text-xs text-muted-foreground">Оттук се сменят картата и данните за фактура. Абонаментът също може да се прекрати.</p>
       {error ? <p className="text-sm text-danger-foreground">{error}</p> : null}
     </div>
   )

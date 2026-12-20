@@ -22,7 +22,7 @@ export function PremiumPaywall({ href }: { href: string }) {
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {locked.map((item) => (
-          <li key={item} className="flex items-center gap-2 rounded-xl bg-white/50 px-3 py-2 text-sm text-muted-foreground" title="Част от Premium">
+          <li key={item} className="flex items-center gap-2 rounded-xl bg-white/50 px-3 py-2 text-sm text-muted-foreground">
             <Lock className="size-3.5 text-primary" aria-hidden />
             {item}
           </li>
