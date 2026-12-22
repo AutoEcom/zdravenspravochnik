@@ -1,5 +1,7 @@
 "use client"
 
+import { Building2, Check, Stethoscope } from "lucide-react"
+import Link from "next/link"
 import { useState } from "react"
 
 import { submitProfileRequest } from "@/lib/profile-requests/actions"
@@ -119,47 +121,104 @@ export function AddProfileForm({
   const cityName = labelOf(cities, citySlug)
   const specialtyName = labelOf(specialties, specialtySlug)
   const facilityLabel = facilityTypes.find((item) => item.value === facilityType)?.label ?? ""
+  const nextDisabled = step === 0 && !kind
 
   return (
-    <GlassCard variant="panel" className="grid gap-6">
-      <ol className="grid grid-cols-5 gap-2" aria-label="Стъпки">
-        {steps.map((label, index) => (
-          <li key={label} className="grid gap-1">
-            <span className={`h-1 rounded-full ${index <= step ? "bg-primary" : "bg-slate-200"}`} />
-            <span className={`text-[11px] sm:text-xs ${index === step ? "font-medium text-foreground" : "text-muted-foreground"}`}>
-              {label}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="text-sm text-muted-foreground">Стъпка {step + 1} от {steps.length}</p>
+    <GlassCard variant="panel" className="grid gap-6 sm:gap-7">
+      <div className="grid gap-3">
+        <p className="text-sm font-medium text-foreground">
+          Стъпка {step + 1} от {steps.length}
+        </p>
+        <div className="h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-200"
+            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+          />
+        </div>
+        <ol className="grid grid-cols-5 gap-1.5" aria-label="Стъпки">
+          {steps.map((label, index) => {
+            const complete = index < step
+            const active = index === step
+            return (
+              <li key={label} className="grid justify-items-center gap-1.5 text-center">
+                <span
+                  className={`inline-flex size-8 items-center justify-center rounded-full text-xs font-semibold ${
+                    complete
+                      ? "bg-primary text-primary-foreground"
+                      : active
+                        ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
+                        : "bg-slate-100 text-muted-foreground"
+                  }`}
+                >
+                  {complete ? <Check className="size-4" aria-hidden /> : index + 1}
+                </span>
+                <span className={`text-[11px] leading-tight sm:text-xs ${active ? "font-medium text-foreground" : "text-muted-foreground"}`}>
+                  {label}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
 
       {step === 0 ? (
         <fieldset className="grid gap-3">
           <legend className="text-base font-medium">Какъв профил искате да включите?</legend>
-          {(
-            [
-              ["doctor", "Специалист"],
-              ["facility", "Заведение"],
-            ] as const
-          ).map(([value, label]) => (
-            <label key={value} className="flex min-h-11 items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-3 text-sm font-medium">
-              <input
-                type="radio"
-                name="kind"
-                value={value}
-                checked={kind === value}
-                onChange={() => setKind(value)}
-                className="size-4 accent-primary"
-              />
-              {label}
-            </label>
-          ))}
+          <div className="grid gap-3" role="radiogroup" aria-label="Вид профил">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={kind === "doctor"}
+              onClick={() => {
+                setKind("doctor")
+                setError("")
+              }}
+              className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-4 text-left transition-colors ${
+                kind === "doctor"
+                  ? "border-primary bg-primary/10"
+                  : "border-slate-200/80 bg-white/70 hover:border-primary/40"
+              }`}
+            >
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Stethoscope className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-semibold">Медицински специалист</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  Лекари, стоматолози, терапевти с индивидуален профил
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={kind === "facility"}
+              onClick={() => {
+                setKind("facility")
+                setError("")
+              }}
+              className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-4 text-left transition-colors ${
+                kind === "facility"
+                  ? "border-primary bg-primary/10"
+                  : "border-slate-200/80 bg-white/70 hover:border-primary/40"
+              }`}
+            >
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Building2 className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-semibold">Лечебно заведение</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  Клиники, МЦ, болници, лаборатории, кабинети
+                </span>
+              </span>
+            </button>
+          </div>
         </fieldset>
       ) : null}
 
       {step === 1 ? (
-        <div className="grid gap-4">
+        <div className="grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="profile-name">Име</Label>
             <Input id="profile-name" value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
@@ -213,7 +272,7 @@ export function AddProfileForm({
       ) : null}
 
       {step === 2 ? (
-        <div className="grid gap-4">
+        <div className="grid gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="profile-phone">Телефон</Label>
@@ -250,7 +309,7 @@ export function AddProfileForm({
       ) : null}
 
       {step === 3 ? (
-        <div className="grid gap-4">
+        <div className="grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="profile-description">Описание</Label>
             <textarea
@@ -295,7 +354,7 @@ export function AddProfileForm({
         <dl className="grid gap-3 text-sm">
           <div>
             <dt className="text-muted-foreground">Вид</dt>
-            <dd className="font-medium">{kind === "facility" ? "Заведение" : "Специалист"}</dd>
+            <dd className="font-medium">{kind === "facility" ? "Лечебно заведение" : "Медицински специалист"}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Име</dt>
@@ -342,21 +401,31 @@ export function AddProfileForm({
 
       {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {step > 0 ? (
-          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => { setError(""); setStep((value) => value - 1) }}>
-            Назад
-          </Button>
+      <div className="grid gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {step > 0 ? (
+            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => { setError(""); setStep((value) => value - 1) }}>
+              Назад
+            </Button>
+          ) : null}
+          {step < steps.length - 1 ? (
+            <Button type="button" className="w-full sm:w-auto" disabled={nextDisabled} onClick={next}>
+              {step === 0 ? "Напред към стъпка 2 →" : "Напред"}
+            </Button>
+          ) : (
+            <Button type="button" className="w-full sm:w-auto" disabled={pending} onClick={submit}>
+              {pending ? "Изпращане..." : "Изпрати заявката"}
+            </Button>
+          )}
+        </div>
+        {step === 0 ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Имате въпроси?{" "}
+            <Link href="/kontakti" className="font-medium text-primary underline-offset-4 hover:underline">
+              Свържете се с екипа.
+            </Link>
+          </p>
         ) : null}
-        {step < steps.length - 1 ? (
-          <Button type="button" className="w-full sm:w-auto" onClick={next}>
-            Напред
-          </Button>
-        ) : (
-          <Button type="button" className="w-full sm:w-auto" disabled={pending} onClick={submit}>
-            {pending ? "Изпращане..." : "Изпрати заявката"}
-          </Button>
-        )}
       </div>
     </GlassCard>
   )
