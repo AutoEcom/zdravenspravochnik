@@ -5,6 +5,7 @@ import { Check } from "lucide-react"
 
 import { AuthDialogButton } from "@/components/auth/auth-dialog-button"
 import { UpgradeButton } from "@/components/billing/upgrade-button"
+import { ProfileFaq } from "@/components/profiles/profile-faq"
 import { createPageMetadata } from "@/components/seo/page-meta"
 import { buttonVariants } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -14,35 +15,52 @@ import { displayName } from "@/lib/content/present"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Premium",
-  description: "Годишен план за заявен профил: без реклами, без „Други специалисти“, приоритет в търсенето и статистика. 87 € годишно.",
+  title: "Официален профил с приоритет",
+  description:
+    "Официален профил с приоритет в каталога, без чужди реклами и без чужди карти до вас. Premium за лекари и лечебни заведения.",
   path: "/premium",
 })
 
 const benefits = [
   {
-    title: "Без реклами",
-    text: "На публичния профил не се зареждат рекламни карета.",
+    title: "Нула разсейване на страницата ви",
+    text: "Махаме външните рекламни карета, за да не конкурират вашия бранд.",
   },
   {
-    title: "Без „Други специалисти“",
-    text: "Под профила не се показват чужди карти. Посетителят остава при вас.",
+    title: "Фокус само върху вашия кабинет",
+    text: "Секцията „Други специалисти“ не отклонява пациента към колеги в момента на решение.",
   },
   {
-    title: "Приоритет в търсенето",
-    text: "Premium профилите се подреждат преди останалите в списъците и в резултатите.",
+    title: "По-висока позиция в каталога",
+    text: "Приоритетно подреждане в списъците и категорийните страници по специалност.",
   },
   {
-    title: "Статистика",
-    text: "Зареждания на страницата за последните 30 дни и общо от пускането.",
+    title: "Витрина, която вдъхва доверие",
+    text: "Профилна снимка, галерия и структуриран списък с услугите, които предлагате.",
   },
   {
-    title: "Снимка, галерия и услуги",
-    text: "Собствена снимка, до 6 кадъра и списък с услугите, които предлагате.",
+    title: "Контрол над визията в Google",
+    text: "Сами задавате SEO заглавието и мета описанието за вашия профил.",
   },
   {
-    title: "SEO заглавие и описание",
-    text: "Вие определяте текста, който търсачките показват за профила.",
+    title: "Ясна картина на интереса",
+    text: "Следите посещенията за последните 30 дни и общо след активирането на Premium.",
+  },
+]
+
+const faq = [
+  {
+    question: "Мога ли да получа фактура на фирма/клиника?",
+    answer: "Да, директно при плащане през Stripe.",
+  },
+  {
+    question: "Какво става, ако не подновя?",
+    answer:
+      "Профилът остава в справочника, но се връща към стандартния (безплатен) режим — без Premium предимства.",
+  },
+  {
+    question: "Кога се активира Premium?",
+    answer: "Само за верифицирани (заявени) профили и след успешно плащане — активирането е веднага.",
   },
 ]
 
@@ -55,33 +73,39 @@ export default async function PremiumPage({
   const focus = params.kind === "doctor" || params.kind === "facility" ? `${params.kind}:${params.id ?? ""}` : ""
   const { user } = await getSessionProfile()
   const profiles = user ? await claimedProfiles(user.id) : []
+  const hasClaimedProfile = profiles.length > 0
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:py-14">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
-        <div className="grid gap-6">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium text-primary">Здравен справочник</p>
-            <h1 className="mt-3 text-3xl tracking-tight sm:text-4xl">Профилът ви, без чужди реклами</h1>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Premium е годишен план за лекар или лечебно заведение, което вече е заявило профила си. Страницата остава в справочника, но се показва по-чисто и по-напред.
-            </p>
-          </div>
-          <GlassCard variant="strong" className="grid max-w-xs gap-1">
-            <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} €</p>
-            <p className="text-sm text-muted-foreground">годишно за един профил</p>
-            <p className="mt-2 text-sm">Плащане и фактури през Stripe.</p>
-          </GlassCard>
-        </div>
-        <Image
-          src="/premium-offer.webp"
-          alt="Premium абонамент за специалисти в Здравен справочник"
-          width={720}
-          height={720}
-          className="mx-auto w-full max-w-72 rounded-3xl"
-          priority
-        />
-      </div>
+      <header className="max-w-3xl">
+        <p className="text-sm font-medium text-primary">Здравен справочник</p>
+        <h1 className="mt-3 text-3xl tracking-tight sm:text-4xl">Официален профил с приоритет — без конкуренти до вас</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          Превърнете профила си в представителна страница за вашия кабинет или клиника. Без чужди банери, без чужди карти
+          под името ви и с пълен контрол върху това как изглеждате в Google.
+        </p>
+      </header>
+
+      <Image
+        src="/premium-hero.webp"
+        alt="Официален Premium профил в Здравен справочник"
+        width={1024}
+        height={576}
+        sizes="100vw"
+        priority
+        className="h-auto w-full rounded-2xl object-cover object-center"
+      />
+
+      <GlassCard variant="strong" className="grid gap-2">
+        <p className="text-lg text-muted-foreground line-through">119 € / година</p>
+        <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} € / година</p>
+        <p className="text-sm text-muted-foreground">≈ 7,25 € / месец · за 1 профил</p>
+        <p className="text-sm font-medium text-foreground">Промоция до 31.03.2027</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Официална фактура през Stripe · Управление на подновяването по всяко време · Подходящо за лекари и лечебни
+          заведения
+        </p>
+      </GlassCard>
 
       {!user ? (
         <GlassCard variant="panel" className="grid gap-3 sm:flex sm:items-center sm:justify-between">
@@ -119,7 +143,10 @@ export default async function PremiumPage({
                     <h2 className="mt-1 text-lg font-semibold">{profile.name}</h2>
                   </div>
                   {profile.isPremium ? (
-                    <Link href={`/dashboard/${profile.kind}/${profile.id}/premium`} className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+                    <Link
+                      href={`/dashboard/${profile.kind}/${profile.id}/premium`}
+                      className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}
+                    >
                       Отвори Premium таблото
                     </Link>
                   ) : (
@@ -131,6 +158,15 @@ export default async function PremiumPage({
           })}
         </ul>
       )}
+
+      {!hasClaimedProfile ? (
+        <p className="text-sm text-muted-foreground">
+          Нямате заявен профил?{" "}
+          <Link href="/add" className="font-medium text-primary underline-offset-4 hover:underline">
+            Добави профил
+          </Link>
+        </p>
+      ) : null}
 
       <ul className="grid gap-3 sm:grid-cols-2">
         {benefits.map((benefit) => (
@@ -146,8 +182,11 @@ export default async function PremiumPage({
         ))}
       </ul>
 
-      <p className="text-xs text-muted-foreground">
-        Плащането минава през Stripe. След потвърждение знакът Premium се появява на публичния профил. Справочникът не е медицинска услуга.
+      <ProfileFaq items={faq} />
+
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Плащането е през Stripe. Premium променя вида и подредбата на публичния профил. Справочникът не е медицинска
+        услуга и не препоръчва конкретен специалист.
       </p>
     </main>
   )
