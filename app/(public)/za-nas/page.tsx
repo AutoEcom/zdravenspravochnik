@@ -234,7 +234,7 @@ export default function AboutPage() {
           </div>
         </div>
         <Link href="/claim" className={buttonVariants({ variant: "primary", className: "w-full sm:w-auto" })}>
-          Заяви / верифицирай профил
+          Верифицирай профил
         </Link>
       </GlassCard>
 

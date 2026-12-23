@@ -48,20 +48,17 @@ const directory = [
   { href: "/zavedenia", label: "Здравни заведения" },
   { href: "/novini", label: "Новини" },
   { href: "/search", label: "Търсене" },
-  { href: "/claim", label: "Заяви профил" },
+  { href: "/claim", label: "Верифицирай профил" },
   { href: "/add", label: "Добави профил" },
 ]
 
 const reading = [
   { href: "/articles", label: "Всички теми" },
-  { href: "/articles/category/partneri", label: "Партньори" },
   { href: "/articles/category/simptomi-i-sastoyaniya", label: "Симптоми и състояния" },
   { href: "/articles/category/izsledvaniya-i-podgotovka", label: "Изследвания и подготовка" },
   { href: "/articles/category/detsko-zdrave", label: "Детско здраве" },
   { href: "/articles/category/jensko-zdrave", label: "Женско здраве" },
   { href: "/articles/category/psihichno-zdrave", label: "Психично здраве" },
-  { href: "/articles/category/saveti-predi-pregled", label: "Съвети преди преглед" },
-  { href: "/articles/category/hranene-i-metabolizam", label: "Хранене и метаболизъм" },
 ]
 
 const about = [
@@ -75,6 +72,33 @@ const about = [
 
 const linkClass =
   "rounded-lg py-1 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+
+function PayMarks() {
+  return (
+    <ul className="flex flex-wrap items-center gap-3 text-muted-foreground" aria-label="Приемани плащания">
+      <li>
+        <svg viewBox="0 0 48 16" className="h-3.5 w-10" aria-label="Visa" role="img">
+          <text x="0" y="13" fill="currentColor" fontSize="13" fontWeight="700" letterSpacing="0.08em">
+            VISA
+          </text>
+        </svg>
+      </li>
+      <li>
+        <svg viewBox="0 0 36 22" className="h-4 w-7" aria-label="Mastercard" role="img">
+          <circle cx="13" cy="11" r="8" fill="currentColor" opacity="0.55" />
+          <circle cx="23" cy="11" r="8" fill="currentColor" opacity="0.85" />
+        </svg>
+      </li>
+      <li>
+        <svg viewBox="0 0 78 16" className="h-3.5 w-[4.75rem]" aria-label="Revolut Pay" role="img">
+          <text x="0" y="13" fill="currentColor" fontSize="12" fontWeight="600">
+            Revolut Pay
+          </text>
+        </svg>
+      </li>
+    </ul>
+  )
+}
 
 function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
@@ -141,12 +165,15 @@ export function Footer() {
       </div>
       <div className="border-t border-slate-200/80">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
-          <p className="text-sm text-muted-foreground">
-            © {year} Здравен справочник · {operator.name} · {operator.address} ·{" "}
-            <a href={`mailto:${operator.email}`} className="underline-offset-4 hover:underline">
-              {operator.email}
-            </a>
-          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+              © {year} Здравен справочник · {operator.name} · {operator.address} ·{" "}
+              <a href={`mailto:${operator.email}`} className="underline-offset-4 hover:underline">
+                {operator.email}
+              </a>
+            </p>
+            <PayMarks />
+          </div>
           <p className="max-w-3xl text-xs leading-relaxed text-slate-500">
             Здравен справочник е информационен справочник, а не медицинска услуга. Не поставяме диагноза,
             не предписваме лечение и не препоръчваме конкретен специалист или заведение. Данните могат да са

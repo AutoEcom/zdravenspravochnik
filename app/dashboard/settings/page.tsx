@@ -51,7 +51,7 @@ export default async function DashboardSettingsPage() {
               <p className="text-sm text-muted-foreground">Няма заявен профил, към който да се води абонамент.</p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Link href="/add" className={buttonVariants({ className: "w-full sm:w-auto" })}>Добави профил</Link>
-                <Link href="/claim" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>Заяви профил</Link>
+                <Link href="/claim" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>Верифицирай профил</Link>
               </div>
             </GlassCard>
           ) : (

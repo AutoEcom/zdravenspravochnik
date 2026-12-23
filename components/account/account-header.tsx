@@ -13,7 +13,7 @@ const links = [
   { href: "/myprofiles", label: "Моите профили" },
   { href: "/dashboard/settings", label: "Настройки" },
   { href: "/add", label: "Добави профил" },
-  { href: "/claim", label: "Заяви" },
+  { href: "/claim", label: "Верифицирай" },
 ] as const
 
 const adminLinks = [

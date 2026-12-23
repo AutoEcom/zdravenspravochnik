@@ -196,7 +196,7 @@ export function ClaimForm({
             </p>
           </div>
           <Button type="submit" disabled={submitting || !selected}>
-            Заяви профила
+            Верифицирай профила
           </Button>
         </form>
       </GlassCard>

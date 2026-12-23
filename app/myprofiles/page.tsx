@@ -39,7 +39,7 @@ export default async function MyProfilesPage() {
               Добави профил
             </Link>
             <Link href="/claim" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
-              Заяви профил
+              Верифицирай профил
             </Link>
           </div>
         </GlassCard>

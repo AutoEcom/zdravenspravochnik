@@ -9,7 +9,7 @@ import { findClaimTargetBySlug } from "@/lib/claims/service"
 import type { ClaimTargetType } from "@/types/database"
 
 export const metadata = createPageMetadata({
-  title: "Заяви профил",
+  title: "Верифицирай профил",
   description: "Потвърдете лекарски профил или лечебно заведение с имейл.",
   path: "/claim",
   index: false,

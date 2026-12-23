@@ -126,11 +126,11 @@ export default async function PremiumPage({
       ) : profiles.length === 0 ? (
         <GlassCard variant="panel" className="grid gap-3 sm:flex sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold">Първо заявете профил</h2>
+            <h2 className="text-lg font-semibold">Първо верифицирайте профил</h2>
             <p className="mt-1 text-sm text-muted-foreground">Premium се включва към вече потвърден лекар или лечебно заведение.</p>
           </div>
           <Link href="/claim" className={buttonVariants({ className: "w-full sm:w-auto" })}>
-            Заяви профил
+            Верифицирай профил
           </Link>
         </GlassCard>
       ) : (
