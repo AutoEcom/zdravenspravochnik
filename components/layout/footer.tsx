@@ -138,7 +138,7 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Единна платформа за лекари, заведения и здравни теми в България.
+            Публичен справочник за лекари, клиники и проверена здравна информация в България.
           </p>
           <div className="mt-4">
             <ContactModal kind="general" label="Свържете се с нас" />

@@ -64,43 +64,33 @@ export default async function HomePage() {
       <JsonLd data={websiteJsonLd()} />
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-12 pb-6 sm:pt-20 sm:pb-10">
         <div className="max-w-3xl">
-          <p className="text-sm font-medium text-primary">Здравен справочник</p>
+          <p className="text-sm font-medium text-primary">Индекс за България</p>
           <h1 className="mt-3">Единна здравна платформа</h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
             Намерете лекар или заведение по специалност и град.
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Специалистите и заведенията могат да{" "}
-            <Link href="/claim" className="font-medium text-primary underline-offset-4 hover:underline">
-              верифицират профила си
-            </Link>.
           </p>
           {counts.doctors > 0 || counts.facilities > 0 ? (
             <p className="mt-4 text-sm font-medium tabular-nums">
               {formatCount(counts.doctors)} специалисти
               <span className="mx-2 font-normal text-muted-foreground">·</span>
               {formatCount(counts.facilities)} здравни заведения
+              <span className="mx-2 font-normal text-muted-foreground">·</span>
+              <Link href="/claim" className="font-medium text-primary underline-offset-4 hover:underline">
+                Верифицирай профил
+              </Link>
             </p>
-          ) : null}
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <a href="#tursene" className={buttonVariants({ variant: "accent", className: "w-full sm:w-auto" })}>
-              Търсене
-            </a>
-            <Link href="/specialisti" className={buttonVariants({ variant: "primary", className: "w-full sm:w-auto" })}>
-              Специалисти
-            </Link>
-            <Link href="/zavedenia" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
-              Здравни заведения
-            </Link>
-          </div>
+          ) : (
+            <p className="mt-4 text-sm">
+              <Link href="/claim" className="font-medium text-primary underline-offset-4 hover:underline">
+                Верифицирай профил
+              </Link>
+            </p>
+          )}
         </div>
         <div id="tursene">
           <SearchForm specialties={specialties} cities={cities} />
         </div>
-        <HomePromos />
       </section>
-
-      <HomeNews items={news} />
 
       <section
         id="specialnosti"
@@ -132,6 +122,12 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <HomeNews items={news} />
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12" aria-label="Партньорски представяния">
+        <HomePromos />
       </section>
 
       <section
