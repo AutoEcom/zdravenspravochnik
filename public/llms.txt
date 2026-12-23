@@ -1,0 +1,23 @@
+# Здравен Справочник
+
+> Публичен справочник на лекари, специалисти и здравни заведения в България. Търсене по специалност, град и име, плюс новини и полезни здравни материали.
+
+Здравен Справочник помага на хората да намерят подходящ специалист или лечебно заведение. Профилите са публични, а специалистите могат да заявят и допълнят своя профил.
+
+## Основни секции
+
+- [Начало](https://zdravenspravochnik.com/): Начална страница с търсене, водещи специалисти и заведения.
+- [Специалисти](https://zdravenspravochnik.com/specialisti): Каталог на лекари и специалисти.
+- [Здравни заведения](https://zdravenspravochnik.com/zavedenia): Каталог на лечебни заведения.
+- [Търсене](https://zdravenspravochnik.com/search): Търсене по специалност, град и име.
+- [Полезно](https://zdravenspravochnik.com/articles): Здравни статии и теми.
+- [Новини](https://zdravenspravochnik.com/novini): Актуални здравни новини.
+- [Женско здраве](https://zdravenspravochnik.com/jensko-zdrave): Направление за женско здраве.
+- [За нас](https://zdravenspravochnik.com/za-nas): Информация за платформата.
+- [Контакти](https://zdravenspravochnik.com/kontakti): Връзка с екипа.
+- [Добави профил](https://zdravenspravochnik.com/add): Заявка за включване на специалист или заведение.
+- [Premium](https://zdravenspravochnik.com/premium): Платени възможности за профили.
+
+## Карта на сайта
+
+- [sitemap.xml](https://zdravenspravochnik.com/sitemap.xml): Пълен списък с публичните страници.
