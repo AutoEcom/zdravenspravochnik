@@ -38,7 +38,9 @@ export default async function DashboardSettingsPage() {
         <section className="grid gap-3" aria-labelledby="billing-heading">
           <div>
             <h2 id="billing-heading" className="text-lg font-semibold">Абонамент</h2>
-            <p className="mt-1 text-sm text-muted-foreground">План, плащане и управление на карта, фактури и прекратяване.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              План, сигурно плащане с карта или Revolut Pay и управление на абонамента, фактурите и прекратяването.
+            </p>
           </div>
           {"error" in billing ? (
             <GlassCard variant="panel">

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
+import { Lock } from "lucide-react"
+
 import { premiumPriceEuro } from "@/lib/billing/status"
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -80,7 +82,10 @@ export function PremiumPanel({
       <div className="flex flex-col gap-2 sm:flex-row">
         {portalOnly ? null : (
           <Button type="button" className="w-full sm:w-auto" disabled={pending !== null} onClick={() => open("/api/stripe/checkout", "checkout")}>
-            {pending === "checkout" ? "Пренасочване…" : active ? "Поднови Premium" : "Активирай Premium"}
+            <>
+              <Lock className="size-4" aria-hidden />
+              {pending === "checkout" ? "Пренасочване…" : active ? "Поднови Premium" : "Активирай Premium"}
+            </>
           </Button>
         )}
         {hasCustomer ? (
@@ -91,12 +96,17 @@ export function PremiumPanel({
             disabled={pending !== null}
             onClick={() => open("/api/stripe/portal", "portal")}
           >
-            {pending === "portal" ? "Пренасочване…" : "Портал на Stripe"}
+            <>
+              <Lock className="size-4" aria-hidden />
+              {pending === "portal" ? "Пренасочване…" : "Управление на абонамента и фактурите"}
+            </>
           </Button>
         ) : null}
       </div>
       {hasCustomer ? (
-        <p className="text-xs text-muted-foreground">От портала се сменят картата и данните за фактура. Абонаментът също може да се прекрати.</p>
+        <p className="text-xs text-muted-foreground">
+          Оттук се сменят картата и данните за фирма. Издаване на фактура при заявка. Абонаментът също може да се прекрати.
+        </p>
       ) : null}
       {error ? <p className="text-sm text-danger-foreground">{error}</p> : null}
     </GlassCard>

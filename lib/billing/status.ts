@@ -54,12 +54,14 @@ export function periodCaption(status: string | null | undefined) {
 }
 
 export function subscriptionNotice(status: string | null | undefined, isPremium: boolean) {
-  if (status === "active" || status === "trialing") return "Планът е активен. Картата и фактурите се управляват от портала."
-  if (status === "past_due") {
-    return "Плащането не мина. Обновете картата от портала, за да запазите Premium."
+  if (status === "active" || status === "trialing") {
+    return "Планът е активен. Картата и фактурите се управляват от абонамента."
   }
-  if (status === "unpaid") return "Плащането е неуспешно. Отворете портала, за да опитате отново."
-  if (status === "paused") return "Абонаментът е на пауза. Управлението е в портала."
+  if (status === "past_due") {
+    return "Плащането не мина. Обновете картата от управлението на абонамента, за да запазите Premium."
+  }
+  if (status === "unpaid") return "Плащането е неуспешно. Отворете управлението на абонамента, за да опитате отново."
+  if (status === "paused") return "Абонаментът е на пауза. Управлението е в настройките на абонамента."
   if (status === "canceled") return "Абонаментът е прекратен."
   if (status === "incomplete" || status === "incomplete_expired") return "Плащането не е завършено."
   if (isPremium) return "Premium е включен за този профил."

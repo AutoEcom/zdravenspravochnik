@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { Metadata } from "next"
-import { Check } from "lucide-react"
+import { Check, Lock } from "lucide-react"
 
 import { AuthDialogButton } from "@/components/auth/auth-dialog-button"
 import { UpgradeButton } from "@/components/billing/upgrade-button"
@@ -51,7 +51,7 @@ const benefits = [
 const faq = [
   {
     question: "Мога ли да получа фактура на фирма/клиника?",
-    answer: "Да, директно при плащане през Stripe.",
+    answer: "Да. Издаване на фактура при заявка / данни за фирма.",
   },
   {
     question: "Какво става, ако не подновя?",
@@ -100,10 +100,12 @@ export default async function PremiumPage({
         <p className="text-lg text-muted-foreground line-through">119 € / година</p>
         <p className="text-4xl font-semibold tracking-tight text-primary">{premiumPriceEuro} € / година</p>
         <p className="text-sm text-muted-foreground">≈ 7,25 € / месец · за 1 профил</p>
-        <p className="text-sm font-medium text-foreground">Промоция до 31.03.2027</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Официална фактура през Stripe · Управление на подновяването по всяко време · Подходящо за лекари и лечебни
-          заведения
+        <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+          <Lock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span>
+            Картови плащания и Revolut Pay · Управление на подновяването по всяко време · Подходящо за лекари и лечебни
+            заведения
+          </span>
         </p>
       </GlassCard>
 
@@ -184,9 +186,12 @@ export default async function PremiumPage({
 
       <ProfileFaq items={faq} />
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        Плащането е през Stripe. Premium променя вида и подредбата на публичния профил. Справочникът не е медицинска
-        услуга и не препоръчва конкретен специалист.
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+        <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+        <span>
+          Сигурно плащане с карта или Revolut Pay. Premium променя вида и подредбата на публичния профил. Справочникът не
+          е медицинска услуга и не препоръчва конкретен специалист.
+        </span>
       </p>
     </main>
   )

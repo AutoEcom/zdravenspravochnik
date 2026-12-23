@@ -293,6 +293,7 @@ export function AddProfileForm({
           <div className="grid gap-2">
             <Label htmlFor="profile-address">Адрес</Label>
             <Input id="profile-address" value={address} maxLength={300} onChange={(event) => setAddress(event.target.value)} />
+            <p className="text-sm text-muted-foreground">По избор. Помага на пациентите да ви намерят.</p>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="profile-website">Уебсайт</Label>
@@ -304,6 +305,7 @@ export function AddProfileForm({
               maxLength={300}
               onChange={(event) => setWebsite(event.target.value)}
             />
+            <p className="text-sm text-muted-foreground">По избор. Ако нямате сайт, оставете полето празно.</p>
           </div>
         </div>
       ) : null}

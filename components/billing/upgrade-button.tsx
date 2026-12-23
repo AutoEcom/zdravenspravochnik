@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Lock } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
@@ -41,6 +42,7 @@ export function UpgradeButton({
   return (
     <div className="grid gap-2">
       <Button type="button" className="w-full sm:w-auto" disabled={pending} onClick={start}>
+        <Lock className="size-4" aria-hidden />
         {pending ? "Пренасочване…" : label}
       </Button>
       {error ? <p className="text-sm text-danger-foreground">{error}</p> : null}
