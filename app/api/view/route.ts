@@ -14,7 +14,16 @@ function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 }
 
+const crawlerUa =
+  /googlebot|google-inspectiontool|bingbot|yandex(?:bot|images)|applebot|ahrefs(?:bot)?|semrush(?:bot)?|gptbot|chatgpt-user|bytespider|petalbot|facebookexternalhit|facebot|duckduckbot|baiduspider|slurp|ia_archiver|mj12bot|dotbot|rogerbot|linkedinbot|twitterbot|slackbot|discordbot|telegrambot|whatsapp|crawler|spider/i
+
+function isCrawler(request: Request) {
+  return crawlerUa.test(request.headers.get("user-agent") ?? "")
+}
+
 export async function POST(request: Request) {
+  if (isCrawler(request)) return NextResponse.json({ counted: false })
+
   const body = (await request.json().catch(() => null)) as { type?: string; id?: string } | null
   const type = body?.type
   const id = body?.id?.trim() ?? ""
@@ -33,13 +42,15 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient()
   const table = tables[type as Target]
-  const existing = await admin.from(table).select("view_count").eq("id", id).maybeSingle()
-  if (existing.error || typeof existing.data?.view_count !== "number") {
+  const incremented = await (
+    admin.rpc as unknown as (
+      fn: "increment_view_count",
+      args: { p_table: string; p_id: string },
+    ) => Promise<{ data: number | null; error: { message: string } | null }>
+  )("increment_view_count", { p_table: table, p_id: id })
+  if (incremented.error || typeof incremented.data !== "number") {
     return NextResponse.json({ counted: false })
   }
-
-  const updated = await admin.from(table).update({ view_count: existing.data.view_count + 1 }).eq("id", id)
-  if (updated.error) return NextResponse.json({ counted: false })
 
   if (type === "doctor" || type === "facility") {
     try {

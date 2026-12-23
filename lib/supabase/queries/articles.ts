@@ -1,9 +1,19 @@
-import type { Article } from "@/types/database"
+import { unstable_cache } from "next/cache"
+import { createClient as createPublicClient } from "@supabase/supabase-js"
+
+import type { Article, Database } from "@/types/database"
 
 import { topicDisplayCount, topicsDisplayTotal } from "@/lib/content/article-category"
 import { cardExcerpt } from "@/lib/content/article-excerpt"
 import { articleCover } from "@/lib/content/slug"
 import { createClient } from "@/lib/supabase/server"
+
+function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return null
+  return createPublicClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}
 
 export type PublicCategory = {
   id: string
@@ -92,17 +102,31 @@ export async function getPublishedArticles(limit = 3): Promise<ArticleListItem[]
   return loadArticleList(supabase, { limit })
 }
 
-export async function getArticleCatalog(): Promise<PublicCategory[]> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("article_categories")
-    .select("id, name, slug, description, color_accent, cover_image_url, sort_order")
-    .eq("is_published", true)
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true })
+const loadArticleCatalog = unstable_cache(
+  async (): Promise<PublicCategory[]> => {
+    const supabase = publicClient()
+    if (!supabase) return []
 
-  if (error) throw error
-  return data ?? []
+    const { data, error } = await supabase
+      .from("article_categories")
+      .select("id, name, slug, description, color_accent, cover_image_url, sort_order")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true })
+
+    if (error) throw error
+    return data ?? []
+  },
+  ["article-catalog"],
+  { revalidate: 3600 },
+)
+
+export async function getArticleCatalog(): Promise<PublicCategory[]> {
+  try {
+    return await loadArticleCatalog()
+  } catch {
+    return []
+  }
 }
 
 export async function getCategoryBySlug(slug: string): Promise<PublicCategory | null> {
