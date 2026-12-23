@@ -15,26 +15,23 @@ const facilityTypeLabels: Record<FacilityType, string> = {
   other: "Лечебно заведение",
 }
 
-const months = [
-  "януари",
-  "февруари",
-  "март",
-  "април",
-  "май",
-  "юни",
-  "юли",
-  "август",
-  "септември",
-  "октомври",
-  "ноември",
-  "декември",
-]
+const bgDateFormat = new Intl.DateTimeFormat("bg-BG", {
+  timeZone: "Europe/Sofia",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+})
 
 export function formatBgDate(value: string | null) {
   if (!value) return ""
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ""
-  return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`
+  const parts = bgDateFormat.formatToParts(date)
+  const day = parts.find((part) => part.type === "day")?.value
+  const month = parts.find((part) => part.type === "month")?.value
+  const year = parts.find((part) => part.type === "year")?.value
+  if (!day || !month || !year) return ""
+  return `${day} ${month} ${year}`
 }
 
 export function reviewLabel(count: number) {

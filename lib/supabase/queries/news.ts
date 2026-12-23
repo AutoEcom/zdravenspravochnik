@@ -1,7 +1,17 @@
-import type { News } from "@/types/database"
+import { unstable_cache } from "next/cache"
+import { createClient as createPublicClient } from "@supabase/supabase-js"
+
+import type { Database, News } from "@/types/database"
 
 import { cardExcerpt } from "@/lib/content/article-excerpt"
 import { createClient } from "@/lib/supabase/server"
+
+function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return null
+  return createPublicClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}
 
 export const NEWS_PAGE_SIZE = 12
 
@@ -65,16 +75,30 @@ export async function getPublishedNewsPage(page: number) {
   return { rows: (data ?? []).map((row) => toListItem(row)), total: count ?? 0 }
 }
 
+const loadLatestNews = unstable_cache(
+  async (limit: number) => {
+    const supabase = publicClient()
+    if (!supabase) return []
+
+    const { data, error } = await supabase
+      .from("news")
+      .select(listColumns)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .limit(limit)
+    if (error) throw error
+    return (data ?? []).map((row) => toListItem(row))
+  },
+  ["latest-news"],
+  { revalidate: 3600 },
+)
+
 export async function getLatestNews(limit = 6) {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("news")
-    .select(listColumns)
-    .eq("status", "published")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(limit)
-  if (error) throw error
-  return (data ?? []).map((row) => toListItem(row))
+  try {
+    return await loadLatestNews(limit)
+  } catch {
+    return []
+  }
 }
 
 export async function getNewsBySlug(slug: string): Promise<News | null> {
