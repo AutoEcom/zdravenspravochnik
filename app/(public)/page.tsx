@@ -27,6 +27,8 @@ function evenGridClass(count: number) {
   return "grid gap-4"
 }
 
+export const revalidate = 3600
+
 export const metadata = createPageMetadata({
   title: "Здравен справочник – лекари и здравни заведения",
   description:

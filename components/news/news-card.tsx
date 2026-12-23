@@ -10,10 +10,12 @@ export function NewsCard({
   item,
   titleAs = "h2",
   size = "grid",
+  priority = false,
 }: {
   item: NewsListItem
   titleAs?: "h2" | "p"
   size?: "grid" | "feed"
+  priority?: boolean
 }) {
   const cover = articleCover(item)
   const Title = titleAs
@@ -35,7 +37,16 @@ export function NewsCard({
         {cover ? (
           <div className={size === "feed" ? "aspect-[16/10] overflow-hidden rounded-xl bg-white/40" : "aspect-video overflow-hidden rounded-xl bg-white/40"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover} alt="" className="h-full w-full object-cover" />
+            <img
+              src={cover}
+              alt=""
+              width={size === "feed" ? 1280 : 960}
+              height={size === "feed" ? 800 : 540}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "low"}
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
           </div>
         ) : (
           <div

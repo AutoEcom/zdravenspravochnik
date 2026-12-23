@@ -31,7 +31,16 @@ export function ArticleCard({
         {cover ? (
           <div className="aspect-video overflow-hidden rounded-xl bg-white/40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover} alt="" className="h-full w-full object-cover" />
+            <img
+              src={cover}
+              alt=""
+              width={960}
+              height={540}
+              loading="lazy"
+              fetchPriority="low"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
           </div>
         ) : (
           <div className="flex aspect-video items-end rounded-xl bg-white/50 p-4">

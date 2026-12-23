@@ -313,55 +313,118 @@ async function countPublishedByCategory() {
   return counts
 }
 
-export async function getReadingDigest(): Promise<ReadingDigest> {
-  const stats = await getArticleStats()
-  let categories: PublicCategory[] = []
-  let counts = new Map<string, number>()
-  try {
-    categories = await getArticleCatalog()
-    counts = await countPublishedByCategory()
-  } catch {
-    const latest = await getPublishedArticles(3)
-    return { ...stats, groups: [], latest }
-  }
+const emptyReadingDigest: ReadingDigest = { articleCount: 0, categoryCount: 0, groups: [], latest: [] }
 
-  const supabase = await createClient()
-  const countRecord = Object.fromEntries(counts)
-  const articleCount = topicsDisplayTotal(categories, countRecord)
-  const withArticles = categories.filter((category) => (counts.get(category.id) ?? 0) > 0)
-  const preferred = HOME_SLUGS.flatMap((slug) => {
-    const match = withArticles.find((category) => category.slug === slug)
-    return match ? [match] : []
-  })
-  const rest = withArticles.filter((category) => !HOME_SLUGS.includes(category.slug))
-  const chosen = [...preferred, ...rest].slice(0, 4)
-
-  if (chosen.length === 0) {
-    const latest = await getPublishedArticles(3)
-    return { ...stats, articleCount, groups: [], latest }
-  }
-
+async function loadPublicLatestArticles(limit: number): Promise<ArticleListItem[]> {
+  const supabase = publicClient()
+  if (!supabase) return []
   const { data, error } = await supabase
     .from("articles")
     .select(listColumns)
     .eq("status", "published")
-    .in(
-      "category_id",
-      chosen.map((category) => category.id)
-    )
     .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(40)
+    .limit(limit)
+  if (error) throw error
+  return (data ?? []).map((article) => toListItem(article))
+}
 
-  if (error) {
-    const latest = await getPublishedArticles(3)
-    return { ...stats, articleCount, groups: [], latest }
+async function countPublishedByCategoryPublic() {
+  const supabase = publicClient()
+  const counts = new Map<string, number>()
+  if (!supabase) return counts
+
+  const pageSize = 1000
+  let from = 0
+  while (true) {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("category_id")
+      .eq("status", "published")
+      .range(from, from + pageSize - 1)
+    if (error) throw error
+    if (!data?.length) break
+    for (const row of data) {
+      if (!row.category_id) continue
+      counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1)
+    }
+    if (data.length < pageSize) break
+    from += pageSize
   }
-  const rows = (data ?? []).map((article) => toListItem(article))
-  const groups = chosen.map((category) => ({
-    category,
-    total: topicDisplayCount(category.slug, counts.get(category.id) ?? 0),
-    articles: rows.filter((article) => article.category_id === category.id).slice(0, 2),
-  }))
+  return counts
+}
 
-  return { ...stats, articleCount, groups, latest: [] }
+const loadReadingDigest = unstable_cache(
+  async (): Promise<ReadingDigest> => {
+    const supabase = publicClient()
+    if (!supabase) return emptyReadingDigest
+
+    const [articles, categoriesCount] = await Promise.all([
+      supabase.from("articles").select("id", { count: "exact", head: true }).eq("status", "published"),
+      supabase.from("article_categories").select("id", { count: "exact", head: true }).eq("is_published", true),
+    ])
+    if (articles.error) throw articles.error
+    const stats = {
+      articleCount: articles.count ?? 0,
+      categoryCount: categoriesCount.error ? 0 : (categoriesCount.count ?? 0),
+    }
+
+    let categories: PublicCategory[] = []
+    let counts = new Map<string, number>()
+    try {
+      categories = await getArticleCatalog()
+      counts = await countPublishedByCategoryPublic()
+    } catch {
+      const latest = await loadPublicLatestArticles(3)
+      return { ...stats, groups: [], latest }
+    }
+
+    const countRecord = Object.fromEntries(counts)
+    const articleCount = topicsDisplayTotal(categories, countRecord)
+    const withArticles = categories.filter((category) => (counts.get(category.id) ?? 0) > 0)
+    const preferred = HOME_SLUGS.flatMap((slug) => {
+      const match = withArticles.find((category) => category.slug === slug)
+      return match ? [match] : []
+    })
+    const rest = withArticles.filter((category) => !HOME_SLUGS.includes(category.slug))
+    const chosen = [...preferred, ...rest].slice(0, 4)
+
+    if (chosen.length === 0) {
+      const latest = await loadPublicLatestArticles(3)
+      return { ...stats, articleCount, groups: [], latest }
+    }
+
+    const { data, error } = await supabase
+      .from("articles")
+      .select(listColumns)
+      .eq("status", "published")
+      .in(
+        "category_id",
+        chosen.map((category) => category.id)
+      )
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .limit(40)
+
+    if (error) {
+      const latest = await loadPublicLatestArticles(3)
+      return { ...stats, articleCount, groups: [], latest }
+    }
+    const rows = (data ?? []).map((article) => toListItem(article))
+    const groups = chosen.map((category) => ({
+      category,
+      total: topicDisplayCount(category.slug, counts.get(category.id) ?? 0),
+      articles: rows.filter((article) => article.category_id === category.id).slice(0, 2),
+    }))
+
+    return { ...stats, articleCount, groups, latest: [] }
+  },
+  ["reading-digest"],
+  { revalidate: 3600 },
+)
+
+export async function getReadingDigest(): Promise<ReadingDigest> {
+  try {
+    return await loadReadingDigest()
+  } catch {
+    return emptyReadingDigest
+  }
 }

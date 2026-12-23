@@ -97,9 +97,9 @@ export function HomeNewsSlider({ items }: { items: NewsListItem[] }) {
           aria-label="Актуални новини"
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 motion-reduce:scroll-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li key={item.id} className="w-[min(88vw,24rem)] shrink-0 snap-start lg:w-[calc((100%-2rem)/3)]">
-            <NewsCard item={item} size="feed" />
+            <NewsCard item={item} size="feed" priority={index === 0} />
           </li>
         ))}
         </ul>

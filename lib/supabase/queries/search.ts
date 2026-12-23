@@ -1,7 +1,17 @@
+import { unstable_cache } from "next/cache"
+import { createClient as createPublicClient } from "@supabase/supabase-js"
+
 import type { FacilityGroup } from "@/lib/content/facility-groups"
 import { PAGE_SIZE } from "@/lib/content/listing"
 import { createClient } from "@/lib/supabase/server"
-import type { Doctor, Facility } from "@/types/database"
+import type { Database, Doctor, Facility } from "@/types/database"
+
+function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return null
+  return createPublicClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+}
 
 export type ProfileSearch = {
   specialties?: string[]
@@ -283,15 +293,29 @@ export async function searchDirectory(
   }
 }
 
+const loadPublishedCounts = unstable_cache(
+  async (): Promise<{ doctors: number; facilities: number }> => {
+    const supabase = publicClient()
+    if (!supabase) return { doctors: 0, facilities: 0 }
+
+    const [doctors, facilities] = await Promise.all([
+      supabase.from("doctors").select("*", { count: "exact", head: true }).eq("status", "published"),
+      supabase.from("facilities").select("*", { count: "exact", head: true }).eq("status", "published"),
+    ])
+    if (doctors.error) throw doctors.error
+    if (facilities.error) throw facilities.error
+    return { doctors: doctors.count ?? 0, facilities: facilities.count ?? 0 }
+  },
+  ["published-counts"],
+  { revalidate: 3600 },
+)
+
 export async function getPublishedCounts(): Promise<{ doctors: number; facilities: number }> {
-  const supabase = await createClient()
-  const [doctors, facilities] = await Promise.all([
-    supabase.from("doctors").select("*", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("facilities").select("*", { count: "exact", head: true }).eq("status", "published"),
-  ])
-  if (doctors.error) throw doctors.error
-  if (facilities.error) throw facilities.error
-  return { doctors: doctors.count ?? 0, facilities: facilities.count ?? 0 }
+  try {
+    return await loadPublishedCounts()
+  } catch {
+    return { doctors: 0, facilities: 0 }
+  }
 }
 
 export async function getPublishedDoctors(limit = 9): Promise<Doctor[]> {

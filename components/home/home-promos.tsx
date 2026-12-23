@@ -23,7 +23,14 @@ export function HomePromos() {
           className="pointer-events-none absolute -bottom-12 left-8 size-36 rounded-full bg-[#f6d7a8]/50 blur-2xl"
         />
         <div className="relative max-w-[16rem] sm:max-w-sm">
-          <Image src="/logomyveggy.png" alt="My Veggy" width={1223} height={420} className="h-12 w-auto sm:h-14" />
+          <Image
+            src="/logomyveggy.png"
+            alt="My Veggy"
+            width={1223}
+            height={420}
+            sizes="(max-width: 640px) 140px, 162px"
+            className="h-12 w-auto sm:h-14"
+          />
           <h2 className="mt-4 text-balance text-[#0d5c4d]">My Veggy — рецепти за по-лек избор</h2>
           <p className="mt-2 leading-relaxed text-[#0d5c4d]/80">Вегетариански и веган идеи за всеки ден.</p>
         </div>

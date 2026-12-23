@@ -10,10 +10,23 @@ export function ProfileGallery({ title, urls }: { title: string; urls: readonly 
     <GlassCard>
       <h2>{title}</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {photos.map((url) => (
+        {photos.map((url, index) => (
           <li key={url}>
-            <a href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl">
-              <Image src={url} alt="" width={640} height={480} unoptimized className="aspect-[4/3] w-full object-cover" />
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${title} ${index + 1}`}
+              className="block overflow-hidden rounded-xl"
+            >
+              <Image
+                src={url}
+                alt={`${title} ${index + 1}`}
+                width={640}
+                height={480}
+                unoptimized
+                className="aspect-[4/3] w-full object-cover"
+              />
             </a>
           </li>
         ))}
