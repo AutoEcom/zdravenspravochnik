@@ -6,6 +6,40 @@ const legacyCategoryRedirects = [
   ["/category/полезно-диети-лекарства-съвети", "/articles"],
 ] as const
 
+const legacyPageRedirects = [
+  ["/здравен-справочник", "/"],
+  ["/контакти-2", "/kontakti"],
+  ["/за-реклама", "/kontakti"],
+  ["/начало", "/"],
+  ["/kak-da-se-vkliucha", "/add"],
+  ["/chesto-zadavani-vaprosi", "/"],
+  ["/sitemap", "/sitemap.xml"],
+  ["/approvement", "/"],
+  ["/terms-and-conditions", "/obshti-usloviya"],
+  ["/mainsearch", "/search"],
+  ["/balneolechenie-balneokompleksi-balneokurorti", "/zavedenia"],
+  ["/enter", "/login"],
+  ["/lost-password", "/login"],
+  ["/complete-registration", "/login"],
+  ["/register", "/login"],
+  ["/members", "/"],
+  ["/activity", "/"],
+  ["/groups", "/"],
+  ["/ratings", "/"],
+] as const
+
+function permanentRedirects(source: string, destination: string) {
+  const encoded = source
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/")
+  const sources = encoded === source ? [source] : [source, encoded]
+  return sources.flatMap((item) => [
+    { source: item, destination, statusCode: 301 as const },
+    { source: `${item}/`, destination, statusCode: 301 as const },
+  ])
+}
+
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   images: {
@@ -33,17 +67,12 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    const category = legacyCategoryRedirects.flatMap(([source, destination]) => {
-      const encoded = source
-        .split("/")
-        .map((segment) => encodeURIComponent(segment))
-        .join("/")
-      const sources = encoded === source ? [source] : [source, encoded]
-      return sources.flatMap((item) => [
-        { source: item, destination, statusCode: 301 },
-        { source: `${item}/`, destination, statusCode: 301 },
-      ])
-    })
+    const category = legacyCategoryRedirects.flatMap(([source, destination]) =>
+      permanentRedirects(source, destination),
+    )
+    const legacyPages = legacyPageRedirects.flatMap(([source, destination]) =>
+      permanentRedirects(source, destination),
+    )
     const vitaminArticle = "как-да-разберем-че-имаме-недостиг-на-ви"
     const vitaminSources = [`/${vitaminArticle}`, `/${encodeURIComponent(vitaminArticle)}`]
     const vitaminRedirects = vitaminSources.flatMap((source) => [
@@ -77,6 +106,7 @@ const nextConfig: NextConfig = {
       { source: "/own-search/", destination: "/search", permanent: true },
       { source: "/tag/:slug", destination: "/specialisti", permanent: true },
       { source: "/tag/:slug/", destination: "/specialisti", permanent: true },
+      ...legacyPages,
       ...category,
     ]
   },
