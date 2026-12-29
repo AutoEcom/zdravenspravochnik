@@ -17,6 +17,7 @@ import { createPageMetadata } from "@/components/seo/page-meta"
 import { breadcrumbJsonLd } from "@/components/seo/schemas"
 import { buttonVariants } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
+import { newsEditor } from "@/lib/content/news-author"
 import { operator } from "@/lib/operator"
 
 export const metadata = createPageMetadata({
@@ -163,6 +164,42 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <h2 id="redakcionna-informaciya">Редакционна информация</h2>
+        <p className="max-w-3xl leading-relaxed text-muted-foreground">
+          Новините в раздела „Новини“ следват един и същ ред. Редакционният надзор е на{" "}
+          <Link href={newsEditor.path} className="font-medium text-primary underline-offset-4 hover:underline">
+            {newsEditor.displayName}
+          </Link>
+          .
+        </p>
+        <ol className="grid max-w-3xl gap-3">
+          {[
+            "Проследяваме официални източници — държавни институции, здравни органи и публикувани съобщения.",
+            "Обработваме и обобщаваме информацията с AI инструменти, за да откриваме по-бързо важните теми. Това не е медицински съвет.",
+            "Редакторски преглед на заглавие, текст и връзка към първичния източник.",
+            "Публикуване в сайта под етикет „Новини“, с информативен характер.",
+          ].map((step, index) => (
+            <li
+              key={step}
+              className="flex gap-4 rounded-2xl border border-white/70 bg-white/50 px-4 py-4 sm:px-5"
+            >
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                {index + 1}
+              </span>
+              <p className="pt-0.5 leading-relaxed">{step}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          Повече за автора и за ролята на AI при новините:{" "}
+          <Link href={newsEditor.path} className="font-medium text-primary underline-offset-4 hover:underline">
+            страница на {newsEditor.displayName}
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="flex flex-col gap-5">
