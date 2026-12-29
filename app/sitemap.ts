@@ -16,6 +16,7 @@ const staticPaths = [
   "/search",
   "/jensko-zdrave",
   "/za-nas",
+  "/avtor/ethan-vance",
   "/kontakti",
   "/obshti-usloviya",
   "/politika-za-poveritelnost",

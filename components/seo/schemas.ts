@@ -1,6 +1,7 @@
 import type { Article, Doctor, Facility, News } from "@/types/database"
 
 import { cleanDisplayName } from "@/lib/content/display-name"
+import { newsEditor, newsEditorPageUrl } from "@/lib/content/news-author"
 import { openingHoursSpecification } from "@/lib/content/present"
 import { articlePublicPath } from "@/lib/content/article-path"
 import { defaultOgImagePath } from "@/components/seo/page-meta"
@@ -230,9 +231,17 @@ export function articleJsonLd(article: Article, cover: string | null, section?: 
   })
 }
 
+function newsArticleDates(item: News) {
+  const datePublished = item.published_at ?? undefined
+  const dateModified = item.updated_at?.trim() || datePublished
+  return { datePublished, dateModified }
+}
+
 export function newsArticleJsonLd(item: News, cover: string | null) {
   const pageUrl = absoluteUrl(`/novini/${encodeURIComponent(item.slug)}`)
   const body = item.content.replace(/[#*[\]()]/g, " ").replace(/\s+/g, " ").trim()
+  const { datePublished, dateModified } = newsArticleDates(item)
+  const authorPageUrl = newsEditorPageUrl()
 
   return defined({
     "@context": "https://schema.org",
@@ -241,8 +250,8 @@ export function newsArticleJsonLd(item: News, cover: string | null) {
     headline: item.title,
     description: item.meta_description || item.excerpt || body.slice(0, 160),
     image: [cover || canonicalUrl(defaultOgImagePath)],
-    datePublished: item.published_at,
-    dateModified: item.updated_at,
+    datePublished,
+    dateModified,
     inLanguage: "bg-BG",
     isAccessibleForFree: true,
     mainEntityOfPage: {
@@ -250,9 +259,9 @@ export function newsArticleJsonLd(item: News, cover: string | null) {
       "@id": pageUrl,
     },
     author: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
+      "@type": "Person",
+      name: newsEditor.name,
+      url: authorPageUrl,
     },
     publisher: {
       "@type": "Organization",

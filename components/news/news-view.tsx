@@ -11,6 +11,7 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { articleAccent } from "@/lib/content/article-category"
 import { formatBgDate } from "@/lib/content/present"
 import { articleCover } from "@/lib/content/slug"
+import { newsEditor } from "@/lib/content/news-author"
 import { absoluteUrl } from "@/lib/site"
 import type { NewsListItem } from "@/lib/supabase/queries/news"
 import type { News } from "@/types/database"
@@ -89,6 +90,15 @@ export function NewsView({
               </p>
             ) : null}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              <p>
+                Автор:{" "}
+                <Link
+                  href={newsEditor.path}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {newsEditor.name}
+                </Link>
+              </p>
               {published ? <time dateTime={published}>Публикувана на {formatBgDate(published)}</time> : null}
               {updated ? <time dateTime={updated}>Обновена на {formatBgDate(updated)}</time> : null}
               <ShareButton title={item.title} url={absoluteUrl(path)} className="h-9 w-auto px-3" />
