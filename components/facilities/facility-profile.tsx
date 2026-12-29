@@ -1,6 +1,5 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Star } from "lucide-react"
 
 import { AdSlot } from "@/components/articles/ad-slot"
 import { AdsMarker } from "@/components/ads/adsense-script"
@@ -16,6 +15,7 @@ import { ProfileGallery } from "@/components/profiles/profile-gallery"
 import { ProfileServices } from "@/components/profiles/profile-services"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { ProfileFaq } from "@/components/profiles/profile-faq"
+import { ProfileRating } from "@/components/profiles/profile-rating"
 import { ProfileReviews } from "@/components/profiles/profile-reviews"
 import { ViewCount } from "@/components/profiles/view-count"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -23,7 +23,8 @@ import { breadcrumbJsonLd, faqPageJsonLd, medicalClinicJsonLd } from "@/componen
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
 import { cleanDisplayName } from "@/lib/content/display-name"
-import { facilityTypeLabel, namesFor, reviewLabel, type NamedSlug } from "@/lib/content/present"
+import { facilityTypeLabel, namesFor, type NamedSlug } from "@/lib/content/present"
+import { getPublishedReviewSummary, publicRatingValue } from "@/lib/reviews/public"
 import { absoluteUrl } from "@/lib/site"
 import type { Facility } from "@/types/database"
 
@@ -38,7 +39,7 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function FacilityProfile({
+export async function FacilityProfile({
   facility,
   specialties,
   cities,
@@ -63,6 +64,11 @@ export function FacilityProfile({
   const hideRating = facility.slug === "ilkan-seidov-obshtopraktikuvasht-lekar-po-dentalna-meditsina-sofia"
   const kind = facilityTypeLabel(facility.facility_type, name)
   const faqs = facilityFaqs(facility, name, specialtyNames, locality, kind)
+  const reviews = await getPublishedReviewSummary(undefined, facility.id)
+  const rating =
+    !hideRating && reviews.count > 0
+      ? { ratingValue: publicRatingValue(reviews.average), reviewCount: reviews.count }
+      : null
   const crumbs = [
     { name: "Начало", path: "/" },
     { name: "Здравни заведения", path: "/zavedenia" },
@@ -74,9 +80,10 @@ export function FacilityProfile({
       <AdsMarker allow={!facility.is_premium} />
       <JsonLd
         data={[
-          medicalClinicJsonLd(hideRating ? { ...facility, review_count: 0 } : facility, {
+          medicalClinicJsonLd(facility, {
             specialties: specialtyNames,
             locality,
+            rating,
           }),
           breadcrumbJsonLd(crumbs),
           faqPageJsonLd(faqs),
@@ -117,13 +124,7 @@ export function FacilityProfile({
           </div>
           <p className="text-muted-foreground">{cityNames.join(", ") || "България"}</p>
           <ViewCount type="facility" id={facility.id} count={facility.view_count ?? 0} />
-          {!hideRating && facility.review_count > 0 ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <Star className="size-4 fill-warning text-warning" />
-              {facility.rating.toFixed(1)}
-              <span className="font-normal text-muted-foreground">· {reviewLabel(facility.review_count)}</span>
-            </p>
-          ) : null}
+          <ProfileRating average={reviews.average} count={reviews.count} hideRating={hideRating} />
           {facility.short_description?.trim() ? (
             <p className="max-w-2xl leading-relaxed">{facility.short_description.trim()}</p>
           ) : null}
@@ -195,8 +196,6 @@ export function FacilityProfile({
       <ProfileReviews
         facilityId={facility.id}
         slug={facility.slug}
-        rating={facility.rating}
-        reviewCount={facility.review_count}
         viewCount={facility.view_count}
         hideRating={hideRating}
       />

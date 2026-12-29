@@ -1,6 +1,5 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Star } from "lucide-react"
 
 import { AdSlot } from "@/components/articles/ad-slot"
 import { AdsMarker } from "@/components/ads/adsense-script"
@@ -16,6 +15,7 @@ import { ProfileGallery } from "@/components/profiles/profile-gallery"
 import { ProfileServices } from "@/components/profiles/profile-services"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { ProfileFaq } from "@/components/profiles/profile-faq"
+import { ProfileRating } from "@/components/profiles/profile-rating"
 import { ProfileReviews } from "@/components/profiles/profile-reviews"
 import { ViewCount } from "@/components/profiles/view-count"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -23,7 +23,8 @@ import { breadcrumbJsonLd, faqPageJsonLd, physicianJsonLd } from "@/components/s
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
 import { cleanDisplayName } from "@/lib/content/display-name"
-import { displayName, namesFor, reviewLabel, type NamedSlug } from "@/lib/content/present"
+import { displayName, namesFor, type NamedSlug } from "@/lib/content/present"
+import { getPublishedReviewSummary, publicRatingValue } from "@/lib/reviews/public"
 import { absoluteUrl } from "@/lib/site"
 import type { Doctor } from "@/types/database"
 
@@ -37,7 +38,7 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function DoctorProfile({
+export async function DoctorProfile({
   doctor,
   specialties,
   cities,
@@ -60,6 +61,11 @@ export function DoctorProfile({
   const cityNames = namesFor(doctor.cities, cities)
   const locality = doctor.cities[0] ? cities.find((city) => city.slug === doctor.cities[0])?.name : undefined
   const faqs = doctorFaqs(doctor, specialtyNames, locality)
+  const reviews = await getPublishedReviewSummary(doctor.id)
+  const rating =
+    reviews.count > 0
+      ? { ratingValue: publicRatingValue(reviews.average), reviewCount: reviews.count }
+      : null
   const crumbs = [
     { name: "Начало", path: "/" },
     doctor.specialties[0]
@@ -73,7 +79,7 @@ export function DoctorProfile({
       <AdsMarker allow={!doctor.is_premium} />
       <JsonLd
         data={[
-          physicianJsonLd(doctor, { specialties: specialtyNames, locality }),
+          physicianJsonLd(doctor, { specialties: specialtyNames, locality, rating }),
           breadcrumbJsonLd(crumbs),
           faqPageJsonLd(faqs),
         ]}
@@ -112,13 +118,7 @@ export function DoctorProfile({
           </div>
           <p className="text-muted-foreground">{cityNames.join(", ") || "България"}</p>
           <ViewCount type="doctor" id={doctor.id} count={doctor.view_count ?? 0} />
-          {doctor.review_count > 0 ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <Star className="size-4 fill-warning text-warning" />
-              {doctor.rating.toFixed(1)}
-              <span className="font-normal text-muted-foreground">· {reviewLabel(doctor.review_count)}</span>
-            </p>
-          ) : null}
+          <ProfileRating average={reviews.average} count={reviews.count} />
           {doctor.short_description?.trim() ? (
             <p className="max-w-2xl leading-relaxed">{doctor.short_description.trim()}</p>
           ) : null}
@@ -190,8 +190,6 @@ export function DoctorProfile({
       <ProfileReviews
         doctorId={doctor.id}
         slug={doctor.slug}
-        rating={doctor.rating}
-        reviewCount={doctor.review_count}
         viewCount={doctor.view_count}
       />
 

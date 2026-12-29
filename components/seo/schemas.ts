@@ -57,6 +57,22 @@ function contactPoint(phone: string | null) {
   }
 }
 
+export type PublishedRating = {
+  ratingValue: number
+  reviewCount: number
+}
+
+function aggregateRatingJson(rating?: PublishedRating | null) {
+  if (!rating || rating.reviewCount < 1) return undefined
+  return {
+    "@type": "AggregateRating",
+    ratingValue: rating.ratingValue,
+    reviewCount: rating.reviewCount,
+    bestRating: 5,
+    worstRating: 1,
+  }
+}
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -99,7 +115,7 @@ export function websiteJsonLd() {
 
 export function physicianJsonLd(
   doctor: Doctor,
-  labels?: { specialties?: string[]; locality?: string }
+  labels?: { specialties?: string[]; locality?: string; rating?: PublishedRating | null }
 ) {
   const name = cleanDisplayName([doctor.title, doctor.full_name].filter(Boolean).join(" "))
   const specialties = labels?.specialties?.length ? labels.specialties : doctor.specialties
@@ -133,22 +149,13 @@ export function physicianJsonLd(
         }
       : undefined,
     openingHoursSpecification: openingHoursSpecification(doctor.working_hours),
-    aggregateRating:
-      doctor.review_count > 0
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: doctor.rating,
-            reviewCount: doctor.review_count,
-            bestRating: 5,
-            worstRating: 1,
-          }
-        : undefined,
+    aggregateRating: aggregateRatingJson(labels?.rating),
   })
 }
 
 export function medicalClinicJsonLd(
   facility: Facility,
-  labels?: { specialties?: string[]; locality?: string }
+  labels?: { specialties?: string[]; locality?: string; rating?: PublishedRating | null }
 ) {
   const specialties = labels?.specialties?.length ? labels.specialties : facility.specialties
   const pageUrl = absoluteUrl(`/${facility.slug}`)
@@ -180,16 +187,7 @@ export function medicalClinicJsonLd(
         }
       : undefined,
     openingHoursSpecification: openingHoursSpecification(facility.working_hours),
-    aggregateRating:
-      facility.review_count > 0
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: facility.rating,
-            reviewCount: facility.review_count,
-            bestRating: 5,
-            worstRating: 1,
-          }
-        : undefined,
+    aggregateRating: aggregateRatingJson(labels?.rating),
   })
 }
 

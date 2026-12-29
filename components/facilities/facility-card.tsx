@@ -1,12 +1,10 @@
 import Link from "next/link"
-import { Star } from "lucide-react"
 
 import { ViewTotal } from "@/components/profiles/view-count"
 import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
-import { reviewLabel } from "@/lib/content/present"
 
 export type FacilitySummary = {
   name: string
@@ -51,15 +49,6 @@ export function FacilityCard({ facility }: { facility: FacilitySummary }) {
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{facility.shortDescription}</p>
       ) : null}
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-        {facility.rating && facility.rating > 0 ? (
-          <p className="flex items-center gap-1.5 text-sm font-medium">
-            <Star className="size-4 fill-warning text-warning" />
-            {facility.rating.toFixed(1)}
-            {facility.reviewCount ? (
-              <span className="font-normal text-muted-foreground">· {reviewLabel(facility.reviewCount)}</span>
-            ) : null}
-          </p>
-        ) : null}
         <ViewTotal count={facility.viewCount ?? 0} />
       </div>
     </GlassCard>

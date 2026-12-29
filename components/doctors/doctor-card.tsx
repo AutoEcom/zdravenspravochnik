@@ -1,12 +1,10 @@
 import Link from "next/link"
-import { Star } from "lucide-react"
 
 import { ViewTotal } from "@/components/profiles/view-count"
 import { PremiumBadge, premiumSurfaceClass } from "@/components/profiles/premium-badge"
 import { VerifiedBadge } from "@/components/profiles/verified-badge"
 import { Badge } from "@/components/ui/badge"
 import { GlassCard } from "@/components/ui/glass-card"
-import { reviewLabel } from "@/lib/content/present"
 
 export type DoctorSummary = {
   slug?: string
@@ -51,15 +49,6 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{doctor.shortDescription}</p>
       ) : null}
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-        {doctor.rating && doctor.rating > 0 ? (
-          <p className="flex items-center gap-1.5 text-sm font-medium">
-            <Star className="size-4 fill-warning text-warning" />
-            {doctor.rating.toFixed(1)}
-            {doctor.reviewCount ? (
-              <span className="font-normal text-muted-foreground">· {reviewLabel(doctor.reviewCount)}</span>
-            ) : null}
-          </p>
-        ) : null}
         <ViewTotal count={doctor.viewCount ?? 0} />
       </div>
     </GlassCard>
