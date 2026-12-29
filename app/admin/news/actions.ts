@@ -104,6 +104,7 @@ export async function saveNews(_prev: NewsFormState, formData: FormData): Promis
   revalidatePath("/")
   revalidatePath("/admin/news")
   revalidatePath("/sitemap.xml")
+  revalidatePath("/news-sitemap.xml")
   if (previousSlug && previousSlug !== saved.data.slug) revalidatePath(`/novini/${previousSlug}`)
 
   if (!editing) redirect(`/admin/news/${saved.data.id}/edit?saved=1`)
