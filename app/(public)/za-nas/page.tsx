@@ -169,18 +169,18 @@ export default function AboutPage() {
       <section className="flex flex-col gap-5">
         <h2 id="redakcionna-informaciya">Редакционна информация</h2>
         <p className="max-w-3xl leading-relaxed text-muted-foreground">
-          Новините в раздела „Новини“ се подготвят по прозрачен процес.{" "}
+          Новините в раздела „Новини“ следват един и същ ред. Редакционният надзор е на{" "}
           <Link href={newsEditor.path} className="font-medium text-primary underline-offset-4 hover:underline">
-            {newsEditor.name}
-          </Link>{" "}
-          наблюдава този процес от страна на редакцията.
+            {newsEditor.displayName}
+          </Link>
+          .
         </p>
         <ol className="grid max-w-3xl gap-3">
           {[
-            "Мониторинг на официални източници (институции, здравни органи, публикувани съобщения).",
-            "Обработка и обобщение с помощта на AI инструменти — за по-бързо проследяване на темите, не като медицински съвет.",
-            "Редакторски преглед на текста, заглавието и връзката към първичния източник.",
-            "Публикация в сайта с ясен етикет „Новини“ и информативен характер.",
+            "Проследяваме официални източници — държавни институции, здравни органи и публикувани съобщения.",
+            "Обработваме и обобщаваме информацията с AI инструменти, за да откриваме по-бързо важните теми. Това не е медицински съвет.",
+            "Редакторски преглед на заглавие, текст и връзка към първичния източник.",
+            "Публикуване в сайта под етикет „Новини“, с информативен характер.",
           ].map((step, index) => (
             <li
               key={step}
@@ -194,9 +194,9 @@ export default function AboutPage() {
           ))}
         </ol>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Подробности за автора и бележката за AI при новините:{" "}
+          Повече за автора и за ролята на AI при новините:{" "}
           <Link href={newsEditor.path} className="font-medium text-primary underline-offset-4 hover:underline">
-            страница на {newsEditor.name}
+            страница на {newsEditor.displayName}
           </Link>
           .
         </p>

@@ -91,12 +91,12 @@ export function NewsView({
             ) : null}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <p>
-                Автор:{" "}
+                Подготвена от{" "}
                 <Link
                   href={newsEditor.path}
                   className="font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  {newsEditor.name}
+                  {newsEditor.displayName}
                 </Link>
               </p>
               {published ? <time dateTime={published}>Публикувана на {formatBgDate(published)}</time> : null}
