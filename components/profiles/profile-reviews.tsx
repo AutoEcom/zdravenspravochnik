@@ -25,6 +25,7 @@ export async function ProfileReviews({
   rating = 0,
   reviewCount = 0,
   viewCount = 0,
+  hideRating = false,
 }: {
   doctorId?: string
   facilityId?: string
@@ -32,6 +33,7 @@ export async function ProfileReviews({
   rating?: number | null
   reviewCount?: number | null
   viewCount?: number | null
+  hideRating?: boolean
 }) {
   const supabase = await createClient()
   const target = doctorId ? supabase.from("reviews").select("id, rating, comment, created_at").eq("doctor_id", doctorId) : facilityId ? supabase.from("reviews").select("id, rating, comment, created_at").eq("facility_id", facilityId) : null
@@ -50,7 +52,7 @@ export async function ProfileReviews({
   return (
     <GlassCard>
       <h2>Отзиви</h2>
-      {reviews.length > 0 ? (
+      {hideRating ? null : reviews.length > 0 ? (
         <p className="mt-3 text-sm font-medium">
           Средна оценка {average.toFixed(1)} от {reviews.length} {reviews.length === 1 ? "отзив" : "отзива"}
         </p>
@@ -73,7 +75,7 @@ export async function ProfileReviews({
         <ul className="mt-4 grid gap-3">
           {reviews.map((review) => (
             <li key={review.id} className="rounded-2xl border border-white/60 bg-white/50 px-4 py-3">
-              <p className="text-sm font-medium">{Number(review.rating).toFixed(0)} / 5</p>
+              {hideRating ? null : <p className="text-sm font-medium">{Number(review.rating).toFixed(0)} / 5</p>}
               {review.comment ? <p className="mt-1 text-sm leading-relaxed">{review.comment}</p> : null}
               <p className="mt-2 text-xs text-muted-foreground">{formatBgDate(review.created_at)}</p>
             </li>

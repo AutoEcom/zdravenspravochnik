@@ -60,6 +60,7 @@ export function FacilityProfile({
   const specialtyNames = namesFor(facility.specialties, specialties)
   const cityNames = namesFor(facility.cities, cities)
   const locality = facility.cities[0] ? cities.find((city) => city.slug === facility.cities[0])?.name : undefined
+  const hideRating = facility.slug === "ilkan-seidov-obshtopraktikuvasht-lekar-po-dentalna-meditsina-sofia"
   const kind = facilityTypeLabel(facility.facility_type, name)
   const faqs = facilityFaqs(facility, name, specialtyNames, locality, kind)
   const crumbs = [
@@ -73,7 +74,10 @@ export function FacilityProfile({
       <AdsMarker allow={!facility.is_premium} />
       <JsonLd
         data={[
-          medicalClinicJsonLd(facility, { specialties: specialtyNames, locality }),
+          medicalClinicJsonLd(hideRating ? { ...facility, review_count: 0 } : facility, {
+            specialties: specialtyNames,
+            locality,
+          }),
           breadcrumbJsonLd(crumbs),
           faqPageJsonLd(faqs),
         ]}
@@ -100,7 +104,7 @@ export function FacilityProfile({
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary">{kind}</Badge>
+            <Badge variant="secondary">{hideRating ? "специалист" : kind}</Badge>
             {facility.is_claimed ? <VerifiedBadge /> : null}
             {facility.is_premium ? <PremiumBadge /> : null}
             {facility.accepts_nhif ? <Badge>НЗОК</Badge> : null}
@@ -113,7 +117,7 @@ export function FacilityProfile({
           </div>
           <p className="text-muted-foreground">{cityNames.join(", ") || "България"}</p>
           <ViewCount type="facility" id={facility.id} count={facility.view_count ?? 0} />
-          {facility.review_count > 0 ? (
+          {!hideRating && facility.review_count > 0 ? (
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <Star className="size-4 fill-warning text-warning" />
               {facility.rating.toFixed(1)}
@@ -194,6 +198,7 @@ export function FacilityProfile({
         rating={facility.rating}
         reviewCount={facility.review_count}
         viewCount={facility.view_count}
+        hideRating={hideRating}
       />
 
       {!facility.is_premium && related.length > 0 ? (
